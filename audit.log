@@ -1,0 +1,133 @@
+Quant121.variance.{u_1, u_2} {ι : Type u_1} {E : Type u_2} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (S : Finset ι)
+  (p : ι → ℝ) (m : ι → E) (v : E) (hp : ∑ i ∈ S, p i = 1) (hv : ∑ i ∈ S, p i • m i = v) :
+  ∑ i ∈ S, p i * ‖m i - v‖ ^ 2 = ∑ i ∈ S, p i * ‖m i‖ ^ 2 - ‖v‖ ^ 2
+'Quant121.variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quant121.countDist (a m j y w : ℝ) (lo : y ≤ a) (hi : a < y + 1) (near : j - 1 / 2 ≤ m ∧ m ≤ j + 1 / 2)
+  (gap : w = 0 ∨ 1 ≤ w ∧ (y = j + w ∨ y = j - 1 - w)) : w ≤ 4 * (a - m) ^ 2
+'Quant121.countDist' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quant121.noise (H h E d : ℝ) (hH : 0 < H) (orth : H * d ≤ H * (3 * h) ^ 2) (rounding : E ≤ 4 * d) : E ≤ 36 * h ^ 2
+'Quant121.noise' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quant121.contraction (r l s t e x : ℝ) (hr : 0 < r) (hs : 0 ≤ s) (hl : 8 * l ^ 2 ≤ r ^ 2) (hx : x ^ 2 = s * t)
+  (inc : r * t ≤ e) (mix : e ≤ r * t / 2 + l * x) : 2 * t ≤ s
+'Quant121.contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quant121.start (s N h r D : ℝ) (hN : 0 < N) (hd : 0 < D) (hr : 0 < r) (many : 72 ≤ r ^ 2) (errors : r * s ≤ 36 * h ^ 2)
+  (size : h ^ 2 * D ≤ N) : 2 * D * s ≤ r * N
+'Quant121.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quant121.threshold (u h j : ℕ) (hj : 0 < j) (jh : j < h) : h - j < h ∧ (u / h < (u + (h - j)) / h ↔ j ≤ u % h)
+'Quant121.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quant121.findOnes (b h a c : ℕ) (sum : b ≤ a + c) (small : 2 * h ≤ b + 1) : h ≤ a ∨ h ≤ c
+'Quant121.findOnes' depends on axioms: [propext, Quot.sound]
+Quant121.remove (x h : ℕ) (le : x ≤ h) (hh : 0 < h) : (h - x) / h = 0 ↔ 0 < x
+'Quant121.remove' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bins126.direction (p y u : ℝ) (h : y ≤ u) (g : u ≤ y + 1) : Bins126.shift p y ^ 2 ≤ Bins126.shift p y * (u - p)
+'Bins126.direction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bins126.step.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (x w a : E) (c A : ℝ) (y : ℤ)
+  (h : ↑y ≤ inner ℝ x a + c) (g : inner ℝ x a + c ≤ ↑y + 1) (pa : ‖a‖ ≤ A) :
+  Bins126.shift (inner ℝ w a + c) ↑y ^ 2 + A ^ 2 * ‖x - Bins126.move w a c y‖ ^ 2 ≤ A ^ 2 * ‖x - w‖ ^ 2
+'Bins126.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bins126.budget.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (x : E) (a : ℕ → E) (c : ℕ → ℝ)
+  (y : ℕ → ℤ) (A R : ℝ) (hx : ‖x‖ ≤ R) (t : ℕ)
+  (ok : ∀ i < t, ‖a i‖ ≤ A ∧ ↑(y i) ≤ inner ℝ x (a i) + c i ∧ inner ℝ x (a i) + c i < ↑(y i) + 1) :
+  ∑ i ∈ Finset.range t, Bins126.shift (Bins126.pred a c y i) ↑(y i) ^ 2 ≤ A ^ 2 * R ^ 2
+'Bins126.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bins126.decode (p : ℝ) (y z : ℤ) (e : Bins126.side p y = Bins126.side p z) (g : Bins126.gap p y = Bins126.gap p z) :
+  y = z
+'Bins126.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bins126.distance (p : ℝ) (y : ℤ) : ↑(Bins126.gap p y) ≤ 4 * Bins126.shift p ↑y ^ 2
+'Bins126.distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bins126.monoMark (f : ℕ → ℕ) : StrictMono (Bins126.mark f)
+'Bins126.monoMark' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bins126.codeLimit (f : ℕ → ℕ) (t k : ℕ) (b : ∑ i ∈ Finset.range t, f i ≤ k) :
+  Finset.image (Bins126.mark f) (Finset.range t) ∈ Finset.powersetCard t (Finset.range (t + k))
+'Bins126.codeLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bins126.sameMark (f g : ℕ → ℕ) (t i : ℕ) (it : i < t)
+  (im : Finset.image (Bins126.mark f) (Finset.range t) = Finset.image (Bins126.mark g) (Finset.range t))
+  (same : ∀ j < i, f j = g j) : f i = g i
+'Bins126.sameMark' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bins126.history.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (a b : ℕ → E) (c d : ℕ → ℝ)
+  (y z : ℕ → ℤ) (n : ℕ) (past : ∀ i < n, a i = b i ∧ c i = d i ∧ y i = z i) :
+  Bins126.state a c y n = Bins126.state b d z n
+'Bins126.history' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bins126.coarse.{u_1, u_2} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {ι : Type u_2} [Fintype ι]
+  (t : ℕ) (A R : ℝ) (x : ι → E) (a : ι → ℕ → E) (c : ι → ℕ → ℝ) (y : ι → ℕ → ℤ) (hx : ∀ (l : ι), ‖x l‖ ≤ R)
+  (ok :
+    ∀ (l : ι),
+      ∀ i < t, ‖a l i‖ ≤ A ∧ ↑(y l i) ≤ inner ℝ (x l) (a l i) + c l i ∧ inner ℝ (x l) (a l i) + c l i < ↑(y l i) + 1)
+  (split :
+    ∀ (l m : ι), l ≠ m → ∃ i < t, y l i ≠ y m i ∧ (∀ j ≤ i, a l j = a m j ∧ c l j = c m j) ∧ ∀ j < i, y l j = y m j) :
+  Fintype.card ι ≤ 2 ^ t * (t + ⌊4 * (A ^ 2 * R ^ 2)⌋₊).choose t
+'Bins126.coarse' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bins126.transcript.{u_1, u_2} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {ι : Type u_2} [Fintype ι]
+  (t : ℕ) (A R h : ℝ) (ph : 0 < h) (x : ι → E) (a : ι → ℕ → E) (b c : ι → ℕ → ℝ) (hx : ∀ (l : ι), ‖x l‖ ≤ R)
+  (ok : ∀ (l : ι), ∀ i < t, ‖a l i‖ ≤ A ∧ h ≤ b l i)
+  (split :
+    ∀ (l m : ι),
+      l ≠ m →
+        ∃ i < t,
+          ⌊(inner ℝ (a l i) (x l) + c l i) / b l i⌋ ≠ ⌊(inner ℝ (a m i) (x m) + c m i) / b m i⌋ ∧
+            (∀ j ≤ i, a l j = a m j ∧ b l j = b m j ∧ c l j = c m j) ∧
+              ∀ j < i, ⌊(inner ℝ (a l j) (x l) + c l j) / b l j⌋ = ⌊(inner ℝ (a m j) (x m) + c m j) / b m j⌋) :
+  Fintype.card ι ≤ 2 ^ t * (t + ⌊4 * (A ^ 2 * R ^ 2 / h ^ 2)⌋₊).choose t
+'Bins126.transcript' depends on axioms: [propext, Classical.choice, Quot.sound]
+BinEntropy126.cell (z b : ℝ) :
+  Real.exp (-b * (z ^ 2 + 1 / 12)) ≤ ∫ (x : ℝ) in Set.Ioc (z - 1 / 2) (z + 1 / 2), Real.exp (-b * x ^ 2)
+'BinEntropy126.cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+BinEntropy126.cells (T : Finset ℤ) (b : ℝ) (hb : 0 < b) : ∑ z ∈ T, Real.exp (-b * (↑z ^ 2 + 1 / 12)) ≤ √(Real.pi / b)
+'BinEntropy126.cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+BinEntropy126.count.{u_1} {ι : Type u_1} [Fintype ι] {t : ℕ} (code : ι → Fin t → ℤ) (inj : Function.Injective code)
+  (b V : ℝ) (hb : 0 < b) (energy : ∀ (l : ι), ∑ i, (↑(code l i) ^ 2 + 1 / 12) ≤ ↑t * V) :
+  ↑(Fintype.card ι) ≤ (Real.exp (b * V) * √(Real.pi / b)) ^ t
+'BinEntropy126.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+BinEntropy126.optimum.{u_1} {ι : Type u_1} [Fintype ι] {t : ℕ} (code : ι → Fin t → ℤ) (inj : Function.Injective code)
+  (V : ℝ) (hv : 0 < V) (energy : ∀ (l : ι), ∑ i, (↑(code l i) ^ 2 + 1 / 12) ≤ ↑t * V) :
+  ↑(Fintype.card ι) ≤ √(2 * Real.pi * Real.exp 1 * V) ^ t
+'BinEntropy126.optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+BinEntropy126.floorShift (y : ℤ) (p : ℝ) : ↑(y - ⌊p⌋) ^ 2 ≤ (1 + |Bins126.shift p ↑y|) ^ 2
+'BinEntropy126.floorShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+BinEntropy126.energyBound (t : ℕ) (p : ℕ → ℝ) (y : ℕ → ℤ) (K : ℝ) (hk : 0 ≤ K) (ht : 0 < t)
+  (bd : ∑ i ∈ Finset.range t, Bins126.shift (p i) ↑(y i) ^ 2 ≤ K) :
+  ∑ i, (↑(y ↑i - ⌊p ↑i⌋) ^ 2 + 1 / 12) ≤ ↑t * ((1 + √(K / ↑t)) ^ 2 + 1 / 12)
+'BinEntropy126.energyBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+BinEntropy126.gaussian.{u_1, u_2} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {ι : Type u_2}
+  [Fintype ι] (t : ℕ) (ht : 0 < t) (A R : ℝ) (x : ι → E) (a : ι → ℕ → E) (c : ι → ℕ → ℝ) (y : ι → ℕ → ℤ)
+  (hx : ∀ (l : ι), ‖x l‖ ≤ R)
+  (ok :
+    ∀ (l : ι),
+      ∀ i < t, ‖a l i‖ ≤ A ∧ ↑(y l i) ≤ inner ℝ (x l) (a l i) + c l i ∧ inner ℝ (x l) (a l i) + c l i < ↑(y l i) + 1)
+  (split :
+    ∀ (l m : ι), l ≠ m → ∃ i < t, y l i ≠ y m i ∧ (∀ j ≤ i, a l j = a m j ∧ c l j = c m j) ∧ ∀ j < i, y l j = y m j) :
+  ↑(Fintype.card ι) ≤ √(2 * Real.pi * Real.exp 1 * ((1 + √(A ^ 2 * R ^ 2 / ↑t)) ^ 2 + 1 / 12)) ^ t
+'BinEntropy126.gaussian' depends on axioms: [propext, Classical.choice, Quot.sound]
+BinEntropy126.transcript.{u_1, u_2} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {ι : Type u_2}
+  [Fintype ι] (t : ℕ) (ht : 0 < t) (A R h : ℝ) (ph : 0 < h) (x : ι → E) (a : ι → ℕ → E) (b c : ι → ℕ → ℝ)
+  (hx : ∀ (l : ι), ‖x l‖ ≤ R) (ok : ∀ (l : ι), ∀ i < t, ‖a l i‖ ≤ A ∧ h ≤ b l i)
+  (split :
+    ∀ (l m : ι),
+      l ≠ m →
+        ∃ i < t,
+          ⌊(inner ℝ (a l i) (x l) + c l i) / b l i⌋ ≠ ⌊(inner ℝ (a m i) (x m) + c m i) / b m i⌋ ∧
+            (∀ j ≤ i, a l j = a m j ∧ b l j = b m j ∧ c l j = c m j) ∧
+              ∀ j < i, ⌊(inner ℝ (a l j) (x l) + c l j) / b l j⌋ = ⌊(inner ℝ (a m j) (x m) + c m j) / b m j⌋) :
+  ↑(Fintype.card ι) ≤ √(2 * Real.pi * Real.exp 1 * ((1 + √(A ^ 2 * R ^ 2 / h ^ 2 / ↑t)) ^ 2 + 1 / 12)) ^ t
+'BinEntropy126.transcript' depends on axioms: [propext, Classical.choice, Quot.sound]
+BinTree126.binomial (t k : ℕ) (u : ℝ) (hu : 0 ≤ u) (hk : ↑k ≤ ↑t * u) :
+  ↑((t + k).choose t) ≤ Real.exp (↑t * BinTree126.G u)
+'BinTree126.binomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+BinTree126.coarseLog (L t : ℕ) (K : ℝ) (ht : 0 < t) (hK : 0 ≤ K) (h : L ≤ 2 ^ t * (t + ⌊4 * K⌋₊).choose t) :
+  ↑L ≤ Real.exp (↑t * (Real.log 2 + BinTree126.G (4 * K / ↑t)))
+'BinTree126.coarseLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+BinTree126.both.{u_1, u_2} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {ι : Type u_2} [Fintype ι]
+  (t : ℕ) (ht : 0 < t) (A R h : ℝ) (ph : 0 < h) (x : ι → E) (a : ι → ℕ → E) (b c : ι → ℕ → ℝ)
+  (hx : ∀ (l : ι), ‖x l‖ ≤ R) (ok : ∀ (l : ι), ∀ i < t, ‖a l i‖ ≤ A ∧ h ≤ b l i)
+  (split :
+    ∀ (l m : ι),
+      l ≠ m →
+        ∃ i < t,
+          ⌊(inner ℝ (a l i) (x l) + c l i) / b l i⌋ ≠ ⌊(inner ℝ (a m i) (x m) + c m i) / b m i⌋ ∧
+            (∀ j ≤ i, a l j = a m j ∧ b l j = b m j ∧ c l j = c m j) ∧
+              ∀ j < i, ⌊(inner ℝ (a l j) (x l) + c l j) / b l j⌋ = ⌊(inner ℝ (a m j) (x m) + c m j) / b m j⌋) :
+  have K := A ^ 2 * R ^ 2 / h ^ 2;
+  ↑(Fintype.card ι) ≤ √(2 * Real.pi * Real.exp 1 * ((1 + √(K / ↑t)) ^ 2 + 1 / 12)) ^ t ∧
+    Fintype.card ι ≤ 2 ^ t * (t + ⌊4 * K⌋₊).choose t ∧
+      ↑(Fintype.card ι) ≤ Real.exp (↑t * (Real.log 2 + BinTree126.G (4 * K / ↑t)))
+'BinTree126.both' depends on axioms: [propext, Classical.choice, Quot.sound]
