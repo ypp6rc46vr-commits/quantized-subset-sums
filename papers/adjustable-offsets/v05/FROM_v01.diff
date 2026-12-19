@@ -1,0 +1,223 @@
+--- papers/adjustable-offsets/en/main.tex
++++ papers/adjustable-offsets/v05/en/main.tex
+@@ -25,12 +25,12 @@
+ {\large Jiming Zhang\par}
+ \end{center}
+ \begin{abstract}
+-A counter adds an integer offset in $[0,h-1]$ to a unit-weight subset sum of a binary string, divides by a known positive integer $h$ and rounds down. Each query chooses both the subset and the offset adaptively. Write $D=n/h^2$ for strings of length $n$. We show that the minimum worst-case number of queries for deterministic exact recovery of every string is $(2+o(1))n/\log_2 D$ whenever $D\to\infty$, however slowly. A uniform polynomial-time algorithm first estimates many integer counts by a Hadamard transform. It corrects the counts before decoding any group of bits. Each check involves few enough groups that the same quantized queries can supply all check values at lower-order cost. For bounded $D$ the query complexity is linear, with leading term $n$ when $D\to0$. The lower bounds follow from two encodings of adaptive transcripts and apply also to randomized procedures with a fixed query cap and constant success probability.
++A counter adds an integer offset in $[0,h-1]$ to a unit-weight subset sum of a binary string, divides by a known positive integer $h$ and rounds down. The subset and the offset may both depend on previous replies. Write $D=n/h^2$ for strings of length $n$. We show that the minimum worst-case number of queries for deterministic exact recovery of every string is $(2+o(1))n/\log_2 D$ whenever $D\to\infty$, however slowly. A uniform polynomial-time algorithm first estimates many integer counts by a Hadamard transform. It corrects the counts before decoding any group of bits. Each check involves few enough groups that additional queries of the same kind supply all check values at lower-order cost. For bounded $D$ the query complexity is linear, with leading term $n$ when $D\to0$. The lower bounds follow from two encodings of adaptive transcripts and apply also to randomized procedures with a fixed query cap and success probability bounded away from zero under uniform input.
+ \end{abstract}
+ 
+ \section{What can a coarse counter reveal?}
+ 
+-Suppose a counter reports only the number of complete batches of $h$ ones found in a selected pool. With $h=5$, counts $10$ and $14$ both give two batches. Adding one to the counter before the measurement separates these counts. More generally, a choice of the initial counter value allows an exact comparison of the missing remainder against any specified threshold. One can therefore simulate an exact counter by repeated queries. The cost of doing so at every measurement can erase the savings from pooling.
++Suppose a counter reports only the number of complete batches of $h$ ones found in a selected pool. With $h=5$, counts $10$ and $14$ both give two batches. Adding one to the counter before the measurement separates these counts. More generally, first query the pool with zero offset to learn the quotient. A second offset then tests the remainder against any integer threshold $j$ with $1\le j<h$. One can therefore simulate an exact counter by repeated queries. The cost of doing so at every measurement can erase the savings from pooling.
+ 
+ Let $x\in\bits^n$, $n\ge1$, with no restriction on its weight. The integer $h\ge1$ is known. A query specifies $S\subseteq[n]=\{1,\ldots,n\}$ and an integer $0\le c<h$. Its only reply is
+ \begin{equation}\label{eq:model}
+@@ -50,19 +50,19 @@
+ The implicit lower constant in the second line can depend on an upper bound for $D$. One deterministic algorithm attains the upper bounds in time polynomial in $n$ and the bit length of $h$. All three lower bounds hold for a worst-case query cap even if the algorithm uses private randomness and need only succeed with probability bounded below by a positive constant on the uniform input distribution.
+ \end{theorem}
+ 
+-For example, $h=\floor{n^{1/3}}$ gives $(6+o(1))n/\log n$ queries. Taking $h=\floor{\sqrt{n/\log\log n}}$ for large $n$ gives $(2+o(1))n/\log\log\log n$. At the other end, $h=\ceil{n^{2/3}}$ still permits order $n^{1/3}$ different replies to a query on the whole string, yet even an adaptive strategy needs $(1-o(1))n$ queries. For $h\ge n$, each fixed query has at most two replies and $Q(n,h)=n$ exactly. We do not determine a leading constant for $D$ tending to a finite positive value.
++For example, $h=\floor{n^{1/3}}$ gives $(6+o(1))n/\log n$ queries. Taking $h=\floor{\sqrt{n/\log\log n}}$ for large $n$ gives $(2+o(1))n/\log\log\log n$. At the other end, $h=\ceil{n^{2/3}}$ still allows $\Theta(n^{1/3})$ distinct replies for the whole string as the input varies, yet even an adaptive strategy needs $(1-o(1))n$ queries. For $h\ge n$, each fixed query has at most two replies and $Q(n,h)=n$ exactly. We do not determine a leading constant for $D$ tending to a finite positive value.
+ 
+ \paragraph{Why the ratio $n/h^2$ appears.}
+-On independent fair bits, a pool of size $n$ has standard deviation $\sqrt n/2$. The number of bins on that scale is of order $\sqrt D$ when $D$ is large. Adaptivity can destroy independence, so this observation alone gives no bound for a later query. Section~\ref{sec:lower} controls entire paths instead. For the construction the same scale appears in a different way. Inverting a transform of rounded counts leaves at most $36h^2$ incorrect entries, regardless of the number of entries. We need enough groups to dilute these errors while keeping the logarithm of the group size asymptotic to $\log D$.
++On independent fair bits, a pool of size $n$ has standard deviation $\sqrt n/2$. The number of bins on that scale is of order $\sqrt D$ when $D$ is large. Adaptivity can destroy independence, so this observation alone gives no bound for a later query. Section~\ref{sec:lower} controls entire paths instead. For the construction the same scale appears in a different way. A detecting row selects the same positions within each padded group. For each such row, inverting the transform of the rounded counts gives a real estimate with total squared error at most $9h^2$. Round each coordinate to a nearest integer, breaking ties downwards, and clip it to the group count range $[0,m]$ for group size $m$. The resulting integer vector has at most $36h^2$ incorrect entries. We need enough groups to dilute these errors while keeping the logarithm of the group size asymptotic to $\log D$.
+ 
+ \paragraph{Relation to earlier work.}
+-At $h=1$ this is binary coin weighing. For the classical detecting matrices of Lindstr\"om and of Cantor and Mills, see Bshouty's account and Fourier construction \cite[Section~1 and Theorem~3]{bsh}. We include the group decoder. He \cite{he} describes the sharp adaptive leading constant for exact counts and a posterior-mean proof in a publicly indexed abstract. We have only the abstract. We use no theorem from that record and make no priority claim for exact weighing. In fact the regression inequality of Crammer et al.\ \cite[Lemma~6]{pa} gives a short route to both of our transcript bounds once one encodes the bin relative to the current prediction.
++At $h=1$ this is binary coin weighing. For the classical detecting matrices of Lindstr\"om and of Cantor and Mills, see Bshouty's account and Fourier method \cite[Section~1 and Theorem~3]{bsh}. We include the group decoder. Z. He \cite{he} describes the sharp adaptive leading constant for exact counts and a posterior-mean proof in a publicly indexed abstract. We have only the abstract. We use no theorem from that record and make no priority claim for exact weighing. In fact the regression inequality of Crammer et al.\ \cite[Lemma~6]{pa} gives a short route to both of our transcript bounds once one encodes the bin relative to the current prediction.
+ 
+ An adder followed by a quantizer is central to semiquantitative group testing \cite{em}. The capacity formulation in the authors' version \cite[Section~VI, Definition~9 and Theorem~10]{em} concerns vanishing average error for a specified number of defectives. Here the offset can change at each node, and the construction must distinguish all $2^n$ strings without error.
+ 
+-Li and Wang \cite[Lemmas~3.1--3.2]{itw} study bounded adversarial perturbations with partial recovery. In the nonadaptive converse for perturbations of scale $n^\delta$ and error allowance of scale $n^\kappa$, $0<2\delta\le\kappa<1$, the coefficient $2/(1-2\delta)$ on $n/\log n$ already appears. It agrees numerically with our coefficient for $h\asymp n^\delta$. That converse does not transfer to a deterministic quantizer with adaptive offsets. A zero-offset reply multiplied by $h$ does give a count with error less than $h$. In the reverse direction, even a unit of arbitrary additive error can hide a single changed bit in every pool.
++Li and Wang \cite[Lemma~3.2 and Appendix~B]{itw} study nonadaptive counting with adversarial noise of size $n^\delta$ and up to $n^\kappa$ bit errors, $0<2\delta\le\kappa<1$. Their author manuscript states a lower bound with coefficient $2/(1-2\delta)$ on $n/\log n$ in Lemma~3.2. The concluding display for the dense case in Appendix~B gives half this coefficient. We compare only the lemma statement with our value for $h\asymp n^\delta$. We use neither their converse nor an equivalence between separating sufficiently distant inputs and recovering an input to a given accuracy. Multiplying a zero-offset reply by $h$ gives a count with error less than $h$. In an additive count-error model an adversary allowed errors of magnitude at most one can make two strings differing in one bit indistinguishable. On the string with that bit set, subtract one exactly when the pool contains it.
+ 
+-The longer nonadaptive treatment by Li and Wang \cite[Sections~III-A and III-C]{li} combines a Sylvester matrix with a detecting matrix, splits signed rows, inverts the transform and rounds. We reuse this architecture. We share one total across the signed rows and correct each vector of intermediate counts before any group decoder is invoked. The correction follows the alternating decoder of Z\'emor \cite[Section~III and Theorem~6]{zem} and the finite-field and coset methods of Roth and Skachek \cite[Sections~II, IV and V-A]{roth}. Our main task is to obtain the needed local syndromes from \eqref{eq:model}. A global syndrome can involve coefficients whose bit lengths grow with $n$ even when $D$ grows very slowly. Localizing both the coefficients and the sums to be measured makes the extra query cost negligible throughout $D\to\infty$.
++The longer nonadaptive treatment by Li and Wang \cite[Sections~III-A and III-C]{li} combines a Sylvester matrix with a detecting matrix, splits signed rows, inverts the transform and rounds. We use the same general approach. In our construction we share one total across the signed rows and correct each vector of intermediate counts before any group decoder is invoked. The correction follows the alternating decoder of Z\'emor \cite[Section~III and Theorem~6]{zem} and the finite-field and coset methods of Roth and Skachek \cite[Sections~II, IV and V-A]{roth}. Our main task is to obtain local syndromes (vectors of moment residues) from \eqref{eq:model}. A global syndrome can involve coefficients whose bit lengths grow with $n$ even when $D$ grows very slowly. Localizing both the coefficients and the sums to be measured makes the extra query cost negligible throughout $D\to\infty$.
+ 
+ \clearpage\section{Two bounds on adaptive transcripts}\label{sec:lower}
+ 
+@@ -71,7 +71,7 @@
+  y=\floor{(\langle a,x\rangle+c)/b},\qquad
+  \norm a\le A,\quad b\ge h>0,
+ \]
+-with real parameters chosen from the history. Translate the ball to the origin, absorbing the translation into $c$. Each node has finitely many reachable replies. Pad early leaves with constant queries to depth $t\ge1$. Write $L$ for the number of reachable leaves and set
++with real parameters chosen from the history. Translate the ball to the origin, absorbing the translation into $c$. Each node has finitely many reachable replies. Assume all reachable paths have length at most an integer $t\ge1$. Pad shorter paths to this length with constant queries. Write $L$ for the number of reachable leaves and set
+ \[
+  K=A^2R^2/h^2,\qquad
+  G(u)=(1+u)\log(1+u)-u\log u\quad(u>0),\quad G(0)=0.
+@@ -91,7 +91,7 @@
+ \[
+  m_i=\langle w_i,a_i/b_i\rangle+c_i/b_i.
+ \]
+-After observing it, project $w_i$ onto the closed slab of vectors whose prediction is in $[y_i,y_i+1]$ to get $w_{i+1}$. The enlargement at the right endpoint keeps the witness in the slab. With $\ell_i=\operatorname{dist}(m_i,[y_i,y_i+1])$, this is the passive-aggressive regression update of \cite[Section~5, (19) and Lemma~6]{pa} with feature $a_i/b_i$, target $y_i+1/2-c_i/b_i$ and tolerance $1/2$. The witness incurs zero loss. To see the estimate directly, projection gives
++After observing it, project $w_i$ onto the closed slab of vectors whose prediction is in $[y_i,y_i+1]$ to get $w_{i+1}$. The witness already lies in the half-open bin. Including the right endpoint ensures that the projection exists. With $\ell_i=\operatorname{dist}(m_i,[y_i,y_i+1])$, this is the passive-aggressive regression update of \cite[Section~5, (19) and Lemma~6]{pa} with feature $a_i/b_i$, target $y_i+1/2-c_i/b_i$ and tolerance $1/2$. The witness incurs zero loss. To see the estimate directly, projection gives
+ \[
+  \norm{w_{i+1}-x}^2+\norm{w_{i+1}-w_i}^2\le\norm{w_i-x}^2.
+ \]
+@@ -101,50 +101,50 @@
+ \end{equation}
+ All predictions are reproducible from the preceding answers. The budget holds separately on every reachable path.
+ 
+-First encode the path by the integers $u_i=y_i-\floor{m_i}$. The decoder can recover $y_i$ successively. Since $|u_i|\le1+\ell_i$, we have $\norm u\le\sqrt t+\sqrt K$. Choose a leaf uniformly and let $U$ be its encoding. An integer random variable $Z$ of finite support satisfies
++First encode the path by the integers $u_i=y_i-\floor{m_i}$. The decoder can recover $y_i$ successively. Since $|u_i|\le1+\ell_i$, we have $\norm u\le\sqrt t+\sqrt K$. Choose a reachable leaf uniformly and let $U$ be its encoding. We use Shannon entropy in bits. An integer random variable $Z$ of finite support satisfies
+ \[
+  H_2(Z)\le\tfrac12\log(2\pi e(\Var Z+1/12))
+ \]
+ as in \cite[(3)]{ri}. Indeed, adding independent uniform noise on $[-1/2,1/2)$ preserves the entropy in bits as differential entropy, adds $1/12$ to the variance and permits the Gaussian maximum entropy bound. Now $\log L=H_2(U)\le\sum_i H_2(U_i)$ and $\sum_i\Var U_i\le\E\norm U^2\le(\sqrt t+\sqrt K)^2$. Concavity of the logarithm proves \eqref{eq:entropy}.
+ 
+-For the second encoding take a nearest integer $j_i$ to $m_i$, breaking ties downwards. Record the bit $[y_i\ge j_i]$ and the integer distance $W_i$ from $y_i$ to $\{j_i-1,j_i\}$. These identify $y_i$. If $W_i\ge1$, the closed answer interval is at distance at least $W_i-1/2$ from $m_i$, so $W_i\le4\ell_i^2$. Thus the sum of these nonnegative integers is at most $\floor{4K}$. Counting by stars and bars gives the first inequality of \eqref{eq:coarse}. For $k>0$, bounding the term of index $t$ in the binomial expansion of $(t/(t+k)+k/(t+k))^{t+k}$ gives $\binom{t+k}{t}\le 2^{tG(k/t)}$. Use monotonicity of $G$ and handle $k=0$ directly.
++For the second encoding take a nearest integer $j_i$ to $m_i$, breaking ties downwards. Record the bit $[y_i\ge j_i]$ and the integer distance $W_i$ from $y_i$ to $\{j_i-1,j_i\}$. These identify $y_i$. If $W_i\ge1$, the closed answer interval is at distance at least $W_i-1/2$ from $m_i$, so $W_i\le4\ell_i^2$. Thus the sum of these nonnegative integers is at most $\floor{4K}$. Counting by stars and bars gives the first inequality of \eqref{eq:coarse}. For integers $k>0$, bounding the term of index $t$ in the binomial expansion of $(t/(t+k)+k/(t+k))^{t+k}$ gives $\binom{t+k}{t}\le 2^{tG(k/t)}$. Use monotonicity of $G$ and handle $k=0$ directly.
+ \end{proof}
+ 
+ \paragraph{The posterior-mean interpretation.}
+-One can also adapt the exact-count argument described in \cite{he}. Take a uniform distribution on one witness per leaf. Write $M_i$ for the conditional mean after $i$ replies and $s_i$ for the conditional mean square of $M_i-M_{i-1}$ given the previous replies. Expanding the square and averaging gives
++One can also adapt the exact-count argument outlined in the abstract of \cite{he}. Take a uniform distribution on one witness per reachable leaf. Write $M_i$ for the conditional mean after $i$ replies and $s_i$ for the conditional expectation of $\norm{M_i-M_{i-1}}^2$ given the previous replies. Expanding the square and averaging gives
+ \[
+  \sum_i\E s_i=\E\norm{M_t}^2-\norm{M_0}^2\le R^2.
+ \]
+-The prediction at $M_i$ lies in the observed half-open bin, since it averages the predictions of witnesses in that bin. With $m_i$ now the prediction at $M_{i-1}$, the conditional standard deviation of the reply is at most $1+(A/h)\sqrt{s_i}$ by the triangle inequality in $L^2$. The chain rule and concavity of $s\mapsto\log((1+(A/h)\sqrt{s})^2+1/12)$ give \eqref{eq:entropy}. The second encoding still gives $\sum_i\E W_i\le4K$. The entropy of a nonnegative integer of mean $u$ is at most $G(u)$ by comparison with a geometric law of that mean, with $u=0$ immediate. Subadditivity and concavity give the last bound in \eqref{eq:coarse}. The projection proof additionally bounds the sum of the distances on each path.
++The prediction at $M_i$ lies in the observed half-open bin, since it averages the predictions of witnesses in that bin. With $m_i$ now the prediction at $M_{i-1}$, the conditional standard deviation of the reply is at most $1+(A/h)\sqrt{s_i}$ since the standard deviation is at most the conditional root mean square deviation from the old prediction. The reply differs from the new prediction by less than one. Given the history, Cauchy--Schwarz bounds the absolute change in prediction by $\norm{a_i/b_i}\,\norm{M_i-M_{i-1}}\le(A/h)\norm{M_i-M_{i-1}}$. Apply the triangle inequality in conditional $L^2$. The chain rule and concavity of $s\mapsto\log((1+(A/h)\sqrt{s})^2+1/12)$ give \eqref{eq:entropy}. The distance from the old prediction to the observed bin is at most the absolute change in prediction. Hence the second encoding still gives $\sum_i\E W_i\le4K$. The entropy of a nonnegative integer of mean $u$ is at most $G(u)$ by comparison with a geometric law of that mean, with $u=0$ immediate. Subadditivity and concavity give the last bound in \eqref{eq:coarse}. The projection proof additionally bounds the sum of the integer distances $W_i$ on each path.
+ 
+ \paragraph{Application to binary strings.}
+-Center the cube at $(1/2,\ldots,1/2)$. We can take $R=\sqrt n/2$ and $A=\sqrt n$, so $K=nD/4$. When $D\to\infty$, pad to $t=\floor{(2-\eps)n/\log D}$ for fixed $0<\eps<2$. The right side of \eqref{eq:entropy} per query is at most $\tfrac12\log D+O(\log\log D)$, giving $\log L\le(1-\eps/2+o(1))n$. For $D\le C$ and $t=\floor{\alpha n}$, the same bound gives $\log L\le n/2$ for sufficiently small fixed $\alpha>0$ depending on $C$, since $\alpha\log(2+C/\alpha)\to0$ as $\alpha\downarrow0$. When $D\to0$, take $t=\floor{(1-\eps)n}$ for fixed $0<\eps<1$. Then $4K/t\to0$ and \eqref{eq:coarse} gives $\log L\le(1-\eps+o(1))n$.
++Center the cube at $(1/2,\ldots,1/2)$. We can take $R=\sqrt n/2$ and $A=\sqrt n$, so $K=nD/4$. In each case consider trees of depth at most $t$ and pad shorter paths as above. For $D\to\infty$ take $t=\floor{(2-\eps)n/\log D}$ for fixed $0<\eps<2$. The right side of \eqref{eq:entropy} per query is at most $\tfrac12\log D+O(\log\log D)$, giving $\log L\le(1-\eps/2+o(1))n$. For $D\le C$ and $t=\floor{\alpha n}$, the same bound gives $\log L\le n/2$ for sufficiently small fixed $\alpha>0$ depending on $C$, since $\alpha\log(2+C/\alpha)\to0$ as $\alpha\downarrow0$. When $D\to0$, take $t=\floor{(1-\eps)n}$ for fixed $0<\eps<1$. Then $4K/t\to0$ and \eqref{eq:coarse} gives $\log L\le(1-\eps+o(1))n$.
+ 
+ A deterministic tree returning one string per leaf succeeds on at most $L$ strings. Fixing a random tape and then averaging bounds the uniform success probability by the same upper bounds for $L$ divided by $2^n$. This proves the lower bounds in Theorem~\ref{thm:main} under a fixed query cap.
+ 
+ \section{From bits to a sparse set of incorrect counts}\label{sec:row}
+ 
+-The singleton strategy already proves the upper bounds for bounded $D$. For large $D$ we divide the string into $H$ groups of $m=\ceil{n/H}$ bits, padding with known zeros, where $H$ is a power of two to be chosen later. First we specify which counts we want within each group. Then we estimate one such count simultaneously in all groups. The checks in the next section recover every count exactly.
++The singleton strategy already proves the upper bounds for bounded $D$. For large $D$ we divide the string into $H$ groups of $m=\ceil{n/H}$ bits, padding with known zeros, where $H$ is a power of two to be chosen later. First we specify which counts we want within each group. Then we estimate one such count simultaneously in all groups. The checks in Sections~4 and~5 recover every count exactly.
+ 
+ \begin{lemma}\label{le:detect}
+ There is a deterministic polynomial-time construction of $q_m\le(2+o(1))m/\log m$ subsets of $[m]$ whose exact counts determine every binary string of length $m$ in polynomial time, as $m\to\infty$.
+ \end{lemma}
+ \begin{proof}
+-We recall the parity construction behind \cite[Theorem~3]{bsh}. For a positive integer $d$ use $2^d$ rows indexed by $z\in\bits^d$. For each nonempty $S\subseteq[d]$ and $0\le j<|S|$, make one binary column. Choose the first $2^j$ even-parity words on $S$ in lexicographic order. Put a one in the column precisely when $z|_S$ is among them. This gives $\sum_S |S|=d2^{d-1}$ columns. Assign a hidden bit to each column. Each row selects the columns marked one.
++We use Bshouty's Fourier elimination \cite[Sections~2.2--2.3]{bsh}. Our columns follow the even-parity subset idea in the proof of Theorem~4 there. They differ from the columns in the sketch of Theorem~3. We give the binary construction and blocking argument in full. For a positive integer $d$ use $2^d$ rows indexed by $z\in\bits^d$. For each nonempty $S\subseteq[d]$ and $0\le j<|S|$, make one binary column. Choose the first $2^j$ even-parity words on $S$ in lexicographic order. Put a one in the column precisely when $z|_S$ is among them. This~gives~$\sum_S |S|=d2^{d-1}$ columns. Assign a hidden bit to each column. Each row selects the columns marked one.
+ 
+ Process sets $S$ in decreasing size, breaking ties lexicographically. Subtract all decoded contributions from the row counts. Sum the residual counts with weights $(-1)^{\sum_{i\in S} z_i}$. Each other remaining set misses an element of $S$, so flipping that bit of $z$ cancels its contribution. The column for $(S,j)$ contributes $2^{d-|S|+j}$ times its hidden bit. Division by $2^{d-|S|}$ therefore exposes all bits for $S$ in binary.
+ 
+-For $k=\floor{\log m}$ large enough use $d=k-3\ceil{\log k}$. Split into blocks of $d2^{d-1}$ positions and pad the last block. This takes at most $2m/d+2^d$ rows, with $d\sim\log m$ and $2^d=O(m/(\log m)^3)$. For $k<2$ or $d<1$ use singletons. The tables and all decoding operations have polynomial size.
++Set $k=\floor{\log m}$. If $k<2$, use singletons. Otherwise take $d=k-3\ceil{\log k}$ and use singletons if $d<1$. In the remaining case split into blocks of $d2^{d-1}$ positions and pad the last block. This takes at most $2m/d+2^d$ rows, with $d\sim\log m$ and $2^d=O(m/(\log m)^3)$. The tables and all decoding operations have polynomial size.
+ \end{proof}
+ 
+ \begin{lemma}\label{le:had}
+-Fix one row of the detecting matrix in Lemma~\ref{le:detect}. Write $v\in\{0,\ldots,m\}^H$ for its counts in the $H$ groups. With $H$ zero-offset queries one can compute an integer vector $w$ in the same box with
++Let $H$ be a power of two. Fix one row of the detecting matrix in Lemma~\ref{le:detect}. Write $v\in\{0,\ldots,m\}^H$ for its counts in the $H$ groups. With $H$ zero-offset queries one can compute an integer vector $w$ in the same box with
+ \begin{equation}\label{eq:sparse}
+  |\{i:w_i\ne v_i\}|\le36h^2.
+ \end{equation}
+ \end{lemma}
+ \begin{proof}
+-Let $W$ be the Sylvester matrix obtained from $(1)$ by repeatedly replacing $W$ by $\left(\begin{smallmatrix} W&W\\ W&-W\end{smallmatrix}\right)$. Its first row is all positive and $W^\top W=HI$. For each row $a$ of $W$ take the union of the selected bits in the groups with $W_{ai}=1$. Let $u_a$ be this pool's true count. The query supplies $\bar u_a=h\floor{u_a/h}$ after rescaling. Since $u_1$ is the total over all groups,
++Let $W$ be the Sylvester matrix obtained from the one-by-one matrix $[1]$ by repeatedly replacing $W$ by $\left(\begin{smallmatrix} W&W\\ W&-W\end{smallmatrix}\right)$. Its first row is all positive and $W^\top W=HI$. For each row $a$ of $W$ take the union of the selected bits in the groups with $W_{ai}=1$. Let $u_a$ be this pool's true count. The query supplies $\bar u_a=h\floor{u_a/h}$ after rescaling. Since $u_1$ is the total over all groups,
+ \[
+  Wv=2u-u_1\mathbf1,\qquad
+  \widetilde v=H^{-1}W^\top(2\bar u-\bar u_1\mathbf1).
+@@ -153,7 +153,7 @@
+ \end{proof}
+ 
+ \paragraph{Example.}
+-With $H=4$, the first pool uses all groups. The other three use the pairs $\{1,3\}$, $\{1,2\}$ and $\{1,4\}$. If $v=(2,1,3,0)$ and $h=2$, the exact pool counts are $(6,5,3,2)$ and their rounded-down versions are $(6,4,2,2)$. Inversion gives $(1,1,3,1)$. Its two discrepancies cancel in the total. The correction must identify signed errors even when all total-count information is correct.
++To illustrate inversion for one row, take $H=4$. Then the first pool uses all groups. The other three use the pairs $\{1,3\}$, $\{1,2\}$ and $\{1,4\}$. Assume $m\ge3$ and a detecting row selecting at least three unpadded positions per group. If $v=(2,1,3,0)$ and $h=2$, the exact pool counts are $(6,5,3,2)$ and the replies are $(3,2,1,1)$. Multiplying by $h$ gives $(6,4,2,2)$. Inversion gives $(1,1,3,1)$. Its two discrepancies cancel in the total. The correction must identify signed errors even when all total-count information is correct.
+ 
+ \section{Measuring exact checks with the same counter}\label{sec:checks}
+ 
+@@ -163,7 +163,7 @@
+ \end{equation}
+ queries, including when $h=1$. For example, with $h=1000$ and $M=7$, three comparisons suffice after the initial query. This dependence on the local count range will be important.
+ 
+-\begin{lemma}\label{le:moment}
++\newpage\begin{lemma}\label{le:moment}
+ Take $d$ slots occupied by distinct groups for the same detecting row, allowing some slots instead to hold known zeros. Denote the counts in these slots by $v_i$ for $1\le i\le d$. Let $p>\max\{m,d\}$ be prime and $r\ge1$ an integer. In
+ \[
+   2r\ceil{\log p}\big(1+\ceil{\log\min(h,dm+1)}\big)
+@@ -177,24 +177,24 @@
+ \begin{proof}
+ Write the representative in $[0,p-1]$ of each coefficient $i^j$ in binary. For each bit, pool exactly the original selected coordinates from groups whose coefficient has this bit set. The count is at most $dm$. Recover it by \eqref{eq:search}. Multiply by the bit weight in the computation and sum modulo $p$. The pools are ordinary subsets because group slots are distinct. In particular no bit weight is used as a query coefficient.
+ 
+-Subtract the moments of the current labels from the measured residues to get $z_0,\ldots,z_{2r-1}$. Two possible corrections would differ on at most $2r$ slots. The first as many moment equations as there are differing slots form an invertible Vandermonde system there, proving uniqueness.
++Subtract the moments of the current labels from the measured residues to get $z_0,\ldots,z_{2r-1}$. Two possible corrections would differ on at most $2r$ slots. If they coincide there is nothing to prove. If they differ on a positive number of slots, take that many initial moment equations. The Vandermonde system on the differing slots is invertible, proving uniqueness.
+ 
+-For existence, solve for a monic polynomial $P(X)=\sum_{j=0}^r c_jX^j$ of degree $r$ such that
++To decide existence, solve for a monic polynomial $P(X)=\sum_{j=0}^r c_jX^j$ of degree $r$ such that
+ \[
+  \sum_{j=0}^r c_j z_{j+t}=0\qquad(0\le t<r).
+ \]
+-If a correction with support $I$ and nonzero entries $e_i$ exists, $X^{r-|I|}\prod_{i\in I}(X-i)$ is a solution. Conversely, in that case every solution satisfies $\sum_{i\in I} i^t e_i P(i)=0$ for $0\le t<r$. Vandermonde independence implies $P(i)=0$ throughout $I$. Find any solution by elimination, scan the $d$ slot numbers for its at most $r$ roots and solve for the entries on those roots, checking all $2r$ moments. If either solve fails, no such correction exists. These operations use only polynomially many field operations. The empty correction is allowed.
++If a correction with support $I$ and nonzero entries $e_i$ exists, $X^{r-|I|}\prod_{i\in I}(X-i)$ is a solution. Under the same existence hypothesis, every solution satisfies $\sum_{i\in I} i^t e_i P(i)=0$ for $0\le t<r$. Vandermonde independence implies $P(i)=0$ throughout $I$. Find any solution by elimination, scan the $d$ slot numbers for its at most $r$ roots and solve for the entries on those roots, checking all $2r$ moments. An extra root may receive correction zero. If either linear system has no solution or the final check fails, no such correction exists. These operations use only polynomially many field operations. The empty correction is allowed.
+ \end{proof}
+ 
+ \paragraph{What a single global check system gives.}
+-Suppose first that $\log D/\log\log n\to\infty$. Take $H$ to be the least power of two at least $h^2\ceil{\log(2n)}^4$. Then $H=o(n)$ and $\log m\sim\log D$. Apply Lemma~\ref{le:moment} to all $H$ slots at once with $r=36h^2$ and a prime between $\max\{2m,H\}$ and twice that number, available by Bertrand's postulate. The correction to $w$ exists by \eqref{eq:sparse}. Recover the integers by their residues. This costs $O(h^2\log^2 n)=o(H)$ extra queries per detecting row. Multiplying by $q_m$ gives the upper bound of Theorem~\ref{thm:main} in this range. For $D\sim\log\log n$, this choice of $H$ already exceeds the length of the string. We next reduce the lengths of the checks while retaining enough overlap to correct arbitrary error locations.
++Suppose first that $\log D/\log\log n\to\infty$. Take $H$ to be the least power of two at least $h^2\ceil{\log(2n)}^4$. Then $H=o(n)$ and $\log m\sim\log D$. Apply Lemma~\ref{le:moment} to all $H$ slots at once with $r=36h^2$ and a prime between $\max\{2m,H\}$ and twice that number, available by Bertrand's postulate. The correction to $w$ exists by \eqref{eq:sparse}. Recover the integers by their residues. This costs $O(h^2\log^2 n)=o(H)$ extra queries per detecting row. Multiplying the total $H+o(H)$ per row by $q_m$ gives the upper bound of Theorem~\ref{thm:main} in this range. For $D\sim\log\log n$, this choice of $H$ already exceeds the length of the string. We next reduce the lengths of the checks while retaining enough overlap to correct errors at arbitrary locations subject to the sparsity bound.
+ 
+ \section{Local correction for arbitrarily slow divergence}\label{sec:local}
+ 
+ For $D\ge2$ set $\ell=\ceil{\log D}$ and use the following parameters.
+ \begin{align}
+- \Delta&=16^a \quad\text{the least power of 16 at least }\ell^{400},&
+- H&=\text{the least power of two at least }h^2\Delta^2,\nonumber\\
++ \Delta&=16^a=\min\{16^j:j\in\mathbb Z_{\ge0},\,16^j\ge\ell^{400}\},&
++ H&=\min\{2^j:j\in\mathbb Z_{\ge0},\,2^j\ge h^2\Delta^2\},\nonumber\\
+  r&=\ceil{\Delta^{99/100}},&
+  N&=s^2,\quad s=\ceil{\sqrt{H/\Delta}}.\label{eq:param}
+ \end{align}
+@@ -206,7 +206,7 @@
+  (x,y)\longmapsto(x+2y+i,y),\qquad
+  (x,y)\longmapsto(x,y+2x+i),\qquad i=0,1,
+ \]
+-and their four inverses. Let $G_0$ be the sum of their permutation matrices, retaining loops and multiplicities. We use the spectral bound stated in Hoory, Linial and Wigderson \cite[Construction~8.1 and Theorem~8.2]{hlw}. On the orthogonal complement of the constants, the eigenvalues of $G_0$ are at most $5\sqrt2$. The survey gives a proof of a slightly weaker estimate and states this numerical bound explicitly. Since $G_0$ is symmetric with norm at most eight, adding $8I$ makes it positive semidefinite. Use
++and their four inverses. Let $G_0$ be the sum of their permutation matrices, retaining loops and multiplicities. We use the spectral bound stated in Hoory, Linial and Wigderson \mbox{\cite[Construction~8.1 and Theorem~8.2]{hlw}}. On the orthogonal complement of the constants, the eigenvalues of $G_0$ are at most $5\sqrt2$. The survey gives a proof of a slightly weaker estimate and states this numerical bound explicitly. Since $G_0$ is symmetric with norm at most eight, adding $8I$ makes it positive semidefinite. Use
+ \[
+  B=(G_0+8I)^a,\qquad \lambda=(8+5\sqrt2)^a\le\Delta^{98/100},
+ \]
+@@ -218,12 +218,12 @@
+ 
+ Order the edges by the two endpoint labels and then by a serial number for parallel edges. Put the $H$ counts $v_i$ and estimates $w_i$ on the first $H$ edges and initialize the remaining slots with true and estimated label zero. At each vertex number its incident edges in induced order from $1$ to $\Delta$. With $P_0=\max\{2m,\Delta\}$ choose the first prime $p>P_0$, so $p\le2P_0$. Compute \eqref{eq:mom} at every vertex by Lemma~\ref{le:moment} with $d=\Delta$. Parallel edges are separate slots, each carrying a different group or padding. These are all the additional measurements for this detecting row.
+ 
+-\subsection{Why erroneous local corrections do not accumulate}
++\subsection{Controlling vertices with many errors}
+ 
+-Treat the current labels as elements of $\F_p$. In one round process all vertices on one side, starting on the left and then alternating. At each vertex compute the correction in Lemma~\ref{le:moment} and add it when it exists. Leave the labels unchanged there otherwise. The incident edge sets on the processed side are disjoint. A padding edge may change during decoding and is included in all error counts.
++Treat the current labels as elements of $\F_p$. In one round process all vertices on one side, starting on the left and then alternating. At each vertex compute the correction in Lemma~\ref{le:moment} and add it when it exists. Leave the labels unchanged there otherwise. The incident edge sets on the processed side are disjoint. A padding edge has true label zero throughout. Its estimate may change during decoding, and we include such edges when counting errors.
+ 
+ \begin{lemma}\label{le:shrink}
+-If $r^2\ge72$ and $r^2\ge8\Delta^{196/100}$, then $\ceil{\log N}+2$ rounds suffice to recover every true label.
++For the graph and checks above, start with estimates satisfying \eqref{eq:sparse}. If $r^2\ge72$ and $r^2\ge8\Delta^{196/100}$, then $\ceil{\log N}+2$ rounds suffice to recover every true label.
+ \end{lemma}
+ \begin{proof}
+ Just before each round let $S$ be the vertices on the side to be processed with more than $r$ incorrect incident labels. Initially $r|S|\le36h^2$ by \eqref{eq:sparse}. As $N\ge H/\Delta\ge h^2\Delta$, this implies
+@@ -256,22 +256,22 @@
+ \]
+ 
+ \paragraph{What depends on the replies.}
+-The detecting rows, the graph and the subsets defined by the bits of the moment coefficients can all be prepared from $n,h$. For each such subset, first obtain its quotient. The later offsets in \eqref{eq:search} are determined by the replies for that subset alone. The algorithm does not need to locate a single erroneous edge to design the checks. In particular, it never assumes that a local decoder can recognize when its output is wrong.
++The detecting rows, the graph and the subsets defined by the bits of the moment coefficients can all be prepared from $n,h$. For each such subset, first obtain its quotient. The comparison offsets described just before \eqref{eq:search} are determined by the replies for that subset alone. The algorithm does not need to locate a single erroneous edge to design the checks. In particular, it never assumes that a local decoder can recognize when its output is wrong.
+ 
+ \paragraph{Uniformity and bit cost.}
+-Use singletons if $D<2$. Otherwise compute \eqref{eq:param} and use singletons if $H\ge n$ or either hypothesis of Lemma~\ref{le:shrink} fails. All comparisons and ceilings can be made with integers by clearing denominators and taking fixed powers. For $D\to\infty$ all tests eventually pass since $r^2/\Delta^{196/100}\ge\Delta^{2/100}$. To guarantee at most $n$ queries on every input, also switch to singletons if
++Use singletons if $D<2$. Otherwise compute \eqref{eq:param} and use singletons if $H\ge n$ or either numerical condition of Lemma~\ref{le:shrink} fails. Compute logarithmic ceilings by comparing powers of two after clearing denominators. Fixed rational powers require only integer power comparisons. For $D\to\infty$ these tests eventually pass by $H/n\to0$, $r\to\infty$ and $r^2/\Delta^{196/100}\ge\Delta^{2/100}$. To guarantee at most $n$ queries on every input, also switch to singletons if
+ \[
+  q_m\big[H+4Nr\ceil{\log p}(1+\ceil{\log\min(h,\Delta m+1)})\big]>n.
+ \]
+ This computable upper bound is $o(n)$ along every sequence with $D\to\infty$ by the same estimates.
+ 
+-The preliminary parameter calculations take polynomial time in $n$ and $\log(1+h)$. After the size test, all matrices, edge lists and moduli are polynomially bounded in $n$ in both dimension and entry size. Trial division up to the Bertrand bound suffices for prime selection. One may explicitly form the graph power, use rational arithmetic with denominator $H$ for the inverse transform, and perform the local solves by deterministic elimination. All ties and enumerations can use fixed lexicographic order. Writing the offsets costs up to $O(\log(1+h))$ bits each. This proves Theorem~\ref{thm:main}.
++The preliminary parameter calculations take polynomial time in $n$ and $\log(1+h)$. After the size test, all matrices, edge lists and moduli are polynomially bounded in $n$ in both dimension and entry size. Trial division up to the Bertrand bound suffices for prime selection. One may explicitly form the graph power, use rational arithmetic with denominator $H$ for the inverse transform, and perform the local solves by deterministic elimination. Apart from rounding ties downward, all remaining ties and enumerations can use fixed lexicographic order. Writing the offsets costs up to $O(\log(1+h))$ bits each. This proves Theorem~\ref{thm:main}.
+ 
+ \section{Scope}
+-The theorem concerns the number of queries, with no promise on the weight or on the locations of the ones. The large fixed power in \eqref{eq:param} makes the construction an asymptotic result. The proof gives no practical crossover point. Its adaptive steps include comparisons of unknown remainders. The moment reconstruction depends on being able to change the offset while keeping the pool fixed. The proof gives no nonadaptive guarantee at this cost. Arbitrary additive perturbations would invalidate the comparisons even if the initial transform estimate remained accurate.
++The theorem concerns the number of queries, with no promise on the weight or on the locations of the ones. The large fixed power in \eqref{eq:param} makes the construction an asymptotic result. The proof gives no practical crossover point. Its adaptive steps include comparisons of unknown remainders. We vary the offset on a fixed subset to measure the counts used to compute moments. The proof gives no nonadaptive guarantee at this cost. Allowing arbitrary additive errors before quantization removes the guarantee that these comparisons are correct. For~example, take $h=5$ and offsets $0,3$ to test whether the remainder is at least $2$. Adding one to the true count in each of the two queries changes the reply pair for $u=1$ from $(0,0)$ to $(0,1)$, but leaves the pair $(0,1)$ unchanged for $u=3$. For smaller positive perturbations, adding any fixed $0<\eta<1$ to an integer count before quantization never changes a reply.
+ 
+-\clearpage\section*{Verification and disclosure}
+-Lean checks cover the remainder comparison, scalar implications for the rounding error and the initial and contracting error sets, a finite variance identity and a scalar distance bound for the posterior-mean argument. The transcript bounds, spectral input, moment decoder, reconstruction algorithm and complexity estimates rely on the mathematical arguments and cited results above.
++\section*{Verification and disclosure}
++Lean checks cover the remainder comparison, a finite variance identity and a scalar distance bound for the posterior-mean argument. For rounding, the initial number of bad vertices and its contraction, only conditional scalar implications were checked. These take numerical bounds as inputs. The derivation of those inputs, the transcript bounds, spectral estimates, moment decoder, reconstruction algorithm and complexity analysis rely on the proofs and references above.
+ 
+ Generative AI tools were used in developing theorem proofs, writing Lean code, and drafting the manuscript.

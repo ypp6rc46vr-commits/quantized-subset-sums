@@ -1,0 +1,313 @@
+\PassOptionsToPackage{no-math}{fontspec}\documentclass[UTF8,11pt,a4paper,scheme=plain,fontset=none]{ctexart}
+\setmainfont[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]{texgyretermes-regular.otf}\setCJKmainfont[Script={},BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]{FandolSong-Regular.otf}\setCJKsansfont[Script={},BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
+\usepackage[margin=26mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,needspace,xcolor}\usepackage{unicode-math}\setmathfont{texgyretermes-math.otf}\ctexset{section/format=\large\sffamily\bfseries,subsection/format=\normalsize\sffamily\bfseries}
+\definecolor{ink}{HTML}{134F60}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={带可调偏移量的量化子集和与二元串的精确恢复},pdfauthor={Jiming Zhang}}\renewcommand{\abstractname}{摘\quad 要}\renewcommand{\refname}{参考文献}\renewcommand{\proofname}{证明}\renewcommand{\figurename}{图}\theoremstyle{definition}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\norm}[1]{\lVert #1\rVert_2}
+\newcommand{\bits}{\{0,1\}}
+\raggedbottom\setlength{\emergencystretch}{2em}\setlength{\parskip}{1pt plus 1pt}\setlength{\parindent}{2em}\linespread{1.20}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}
+{\Large\bfseries 带可调偏移量的量化子集和与二元串的精确恢复\par}
+\vspace{9pt}
+{\large Jiming Zhang\par}
+\end{center}
+\begin{abstract}
+计数器先给二元串的单位权子集和加上 $[0,h-1]$ 中的整数偏移量，再除以已知正整数 $h$，向下取整。每次查询均允许根据以往的回答选择子集和偏移量。令 $D=n/h^2$，其中 $n$ 为串长。我们证明，在保证精确恢复所有二元串的确定性策略中，最坏情形查询次数的最小值为 $(2+o(1))n/\log_2 D$，只要求 $D\to\infty$，无论发散多慢。一种统一的多项式时间算法先用 Hadamard 变换同时估计许多整数计数，在译出任何一组比特之前先纠正这些计数。每项校验涉及的组数足够少，故另作同类量化查询即可用低阶代价获得全部校验值。当 $D$ 有界时，查询复杂度为线性量级。若进一步有 $D\to0$，则首项为 $n$。下界来自对自适应查询记录的两种编码，也适用于有固定最坏查询次数上限、在均匀输入分布下成功概率有正的常数下界的随机算法。
+\end{abstract}
+
+\section{粗粒度计数器能提供多少信息？}
+
+计数器统计选定集合中值为一的位置数，每满 $h$ 个记一批，只报告完整批数。当 $h=5$ 时，计数 $10$ 和 $14$ 都给出两批。若在测量前给计数器加一，就能区分二者。更一般地，先以零偏移查询该集合得到商，再调整偏移量，即可判断余数是否至少为满足 $1\le j<h$ 的指定整数 $j$。因此，可通过重复查询模拟精确计数器。然而，若每次测量都如此处理，其代价可能抵消合并查询带来的节省。
+
+设 $x\in\bits^n$，$n\ge1$，不限制串的重量。已知正整数 $h\ge1$。一次查询指定子集 $S\subseteq[n]=\{1,\ldots,n\}$ 和整数偏移量 $0\le c<h$，唯一的回答为
+\begin{equation}\label{eq:model}
+ Y(S,c)=\floor{\frac{\sum_{i\in S}x_i+c}{h}}.
+\end{equation}
+两项选择均可依赖此前全部回答。重复查询须再次计费，每个下标在一次查询中至多出现一次。若不允许偏移且 $h>1$，则全零串与所有重量为一的串均不可区分。允许偏移时，$Y(\{i\},h-1)=x_i$。因此，问题在于合并查询能将查询次数从 $n$ 降低多少。
+
+记 $Q(n,h)$ 为在所有能始终恢复 $x$ 的确定性策略中，对所有输入 $x$ 取最坏查询次数后所得的最小值。所有对数均以二为底。极限沿满足 $n\to\infty$ 的整数对序列选取。
+
+\begin{theorem}\label{thm:main}
+令 $D=n/h^2$，则
+\begin{align*}
+ Q(n,h)&=(2+o(1))\,n/\log D &&\text{若 }D\to\infty,\\
+ Q(n,h)&=\Theta(n) &&\text{若 }D=O(1),\\
+ Q(n,h)&=(1+o(1))\,n &&\text{若 }D\to0.
+\end{align*}
+第二行的下界常数可以依赖 $D$ 的一个上界。同一个确定性算法即可达到这些查询上界，其运行时间是串长 $n$ 和整数 $h$ 的编码位长这两个参数的多项式。即使算法使用私有随机性，且只要求在均匀输入分布下的成功概率有正的常数下界，这三个下界对最坏情形的查询次数上限仍然成立。
+\end{theorem}
+
+例如，取 $h=\floor{n^{1/3}}$ 时，查询次数为 $(6+o(1))n/\log n$。对充分大的 $n$，取 $h=\floor{\sqrt{n/\log\log n}}$ 时，查询次数为 $(2+o(1))n/\log\log\log n$。在另一端，若 $h=\ceil{n^{2/3}}$，对整个串查询一次，随输入变化仍有 $\Theta(n^{1/3})$ 种不同回答。即使采用自适应策略，此时也需要 $(1-o(1))n$ 次查询。当 $h\ge n$ 时，每个固定的查询至多有两种回答，此时恰有 $Q(n,h)=n$。对于 $D$ 趋于有限正常数的情形，本文未确定首项系数。
+
+\paragraph{比值 $n/h^2$ 的由来}
+对独立均匀比特，含 $n$ 个位置的集合上计数的标准差为 $\sqrt n/2$。在这一尺度上，分档数为 $\sqrt D$ 量级（$D$ 充分大时）。自适应选择可能破坏独立性，单凭上述观察无法对后续查询给出界。因此，第~\ref{sec:lower} 节控制整条查询路径。构造中同一尺度以另一方式出现。每个检测行在补零后的各组中选取相同的位置。对每个检测行的舍入计数作逆变换，所得实向量的平方误差总和至多为 $9h^2$。再将每个分量舍入到最近的整数，等距时取较小者，并截断到组计数的取值范围 $[0,m]$，其中 $m$ 为每组的大小。所得整数向量至多有 $36h^2$ 项出错。我们需要足够多的组来降低错误比例，同时保持组大小的对数与 $\log D$ 渐近等价。
+
+\paragraph{与已有工作的关系}
+当 $h=1$ 时，问题即为二元硬币称重。关于 Lindstr\"om 以及 Cantor 和 Mills 的经典检测矩阵，见 Bshouty 的历史回顾与傅里叶方法 \cite[第~1 节和定理~3]{bsh}。本文给出分组译码方法。Z. He \cite{he} 的公开索引摘要描述了精确计数情形下自适应查询的最优首项系数和后验均值证明。我们仅取得该摘要，未使用这项记录中的任何定理，也不对精确称重问题主张优先权。事实上，一旦相对于当前预测值对档号编码，就可用 Crammer 等的回归不等式 \cite[引理~6]{pa} 简洁地导出本文的两个查询记录界。
+
+先相加再量化是半定量群测试 \cite{em} 的核心操作。作者稿 \cite[第~VI 节，定义~9 和定理~10]{em} 的容量表述针对阳性数给定、平均错误概率趋于零的情形。本文允许在每个节点改变偏移量，并要求构造能无误地区分全部 $2^n$ 个串。
+
+Li 和 Wang \cite[引理~3.2 与附录~B]{itw} 研究非自适应计数，允许大小为 $n^\delta$ 的对抗扰动和至多 $n^\kappa$ 个误位，其中 $0<2\delta\le\kappa<1$。作者稿引理~3.2 陈述的下界中，$n/\log n$ 前的系数为 $2/(1-2\delta)$，附录~B 的稠密情形结论式则只给出该系数的一半。这里仅将引理所述系数与本文 $h\asymp n^\delta$ 时的系数作数值比较。本文既不依赖该下界，也不假定区分相距足够远的输入与在给定精度下恢复输入等价。将零偏移回答乘以 $h$，确能得到误差小于 $h$ 的计数。在计数允许加性误差的模型中，若误差绝对值至多为一，对抗者就能使仅相差一位的两个串不可区分。对该位为一的串，恰在查询集合含该位时从计数中减一即可。
+
+Li 和 Wang 关于非自适应情形的长稿 \cite[第~III-A 和 III-C 节]{li} 将 Sylvester 矩阵与检测矩阵结合，拆分带符号的行，再作逆变换和舍入。我们借用这一思路。在本文构造中，各带符号行共用一个总计数，并在调用任何分组译码器前纠正每个中间计数向量。纠错采用 Z\'emor \cite[第~III 节和定理~6]{zem} 的交替译码思路以及 Roth 和 Skachek \cite[第~II、IV 和 V-A 节]{roth} 的有限域与陪集方法。本文的主要任务是通过式~\eqref{eq:model} 获得局部校验子，即由各矩的剩余类组成的向量。即使 $D$ 增长很慢，全局校验子所用系数的位长仍可能随 $n$ 增长。将所用系数和待计数的范围都限制在局部，就能在 $D\to\infty$ 的全部情形下使额外查询代价成为低阶量。
+
+\clearpage\section{自适应查询记录的两个界}\label{sec:lower}
+
+我们对半径为 $R$ 的欧氏球中的向量给出论证。在任一节点，回答为
+\[
+ y=\floor{(\langle a,x\rangle+c)/b},\qquad
+ \norm a\le A,\quad b\ge h>0,
+\]
+其中实参数按历史记录选取。平移球使其中心位于原点，并将平移量并入 $c$。每个节点只有有限多个可达回答。设所有可达路径的长度都不超过整数 $t\ge1$。用回答恒定的查询将较短的路径补至这一长度。以 $L$ 表示可达叶子数，记
+\[
+ K=A^2R^2/h^2,\qquad
+ G(u)=(1+u)\log(1+u)-u\log u\quad(u>0),\quad G(0)=0.
+\]
+
+\begin{proposition}\label{prop:tree}
+对任意上述至少有一个可达叶子的确定性查询树，均有
+\begin{align}
+ \log L &\le \frac t2\log\!\left(2\pi e\left[(1+\sqrt{K/t})^2+1/12\right]\right),\label{eq:entropy}\\
+ L &\le 2^t\binom{t+\floor{4K}}{t}
+ \le 2^{t[1+G(4K/t)]}.\label{eq:coarse}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+沿一条以 $x$ 为见证的路径前进。初值为 $w_1=0$。在观测回答 $y_i$ 之前，使用预测值
+\[
+ m_i=\langle w_i,a_i/b_i\rangle+c_i/b_i.
+\]
+观测后，将 $w_i$ 投影到预测值属于 $[y_i,y_i+1]$ 的向量组成的闭板状区域，得到 $w_{i+1}$。实际档为左闭右开区间，将右端点加入后仍保留见证，且欧氏投影可取到。记 $\ell_i=\operatorname{dist}(m_i,[y_i,y_i+1])$。这正是文献 \cite[第~5 节， (19) 和引理~6]{pa} 中的无松弛项的在线回归投影更新（passive-aggressive regression），特征为 $a_i/b_i$，目标为 $y_i+1/2-c_i/b_i$，容差为 $1/2$。见证的损失为零。为直接验证估计，由投影性质得
+\[
+ \norm{w_{i+1}-x}^2+\norm{w_{i+1}-w_i}^2\le\norm{w_i-x}^2.
+\]
+特征非零时步长为 $\ell_i/\norm{a_i/b_i}$。零特征的损失为零，无须移动。求和得
+\begin{equation}\label{eq:budget}
+ \sum_i\ell_i^2\le (A/h)^2\sum_i\norm{w_{i+1}-w_i}^2\le K.
+\end{equation}
+此前的回答足以重现各次预测。每条可达路径都单独满足这一预算约束。
+
+第一种编码用整数 $u_i=y_i-\floor{m_i}$ 记录路径。译码器能依次恢复 $y_i$。因 $|u_i|\le1+\ell_i$，有 $\norm u\le\sqrt t+\sqrt K$。从可达叶子中均匀选取一个，记其编码为 $U$。下标二表示香农熵以比特为单位。每个有限支撑的整值随机变量 $Z$ 都满足下式。
+\[
+ H_2(Z)\le\tfrac12\log(2\pi e(\Var Z+1/12))
+\]
+此界见文献 \cite[(3)]{ri}。事实上，加入 $[-1/2,1/2)$ 上的独立均匀噪声后，所得微分熵等于原来以比特计的熵，方差增加 $1/12$，此时可用高斯分布的最大熵界。现有 $\log L=H_2(U)\le\sum_i H_2(U_i)$ 及 $\sum_i\Var U_i\le\E\norm U^2\le(\sqrt t+\sqrt K)^2$。利用对数函数的凹性即得式~\eqref{eq:entropy}。
+
+第二种编码取整数 $j_i$ 为距 $m_i$ 最近的整数，等距时取较小者。记录比特 $[y_i\ge j_i]$ 以及整数距离 $W_i$，后者为 $y_i$ 到 $\{j_i-1,j_i\}$ 的距离。两者可确定 $y_i$。若 $W_i\ge1$，则回答对应的闭区间到 $m_i$ 的距离至少为 $W_i-1/2$，故 $W_i\le4\ell_i^2$。于是这些非负整数之和至多为 $\floor{4K}$。用隔板法计数即得式~\eqref{eq:coarse} 中的第一个不等式。当整数 $k>0$ 时，对 $(t/(t+k)+k/(t+k))^{t+k}$ 的二项式展开中下标为 $t$ 的一项估计，得到 $\binom{t+k}{t}\le 2^{tG(k/t)}$。再利用 $G$ 的单调性，并直接处理 $k=0$ 的情形即可。
+\end{proof}
+
+\paragraph{后验均值的解释}
+也可改造文献 \cite{he} 摘要所述的精确计数论证。从每个可达叶子各选一个见证，在这些见证上取均匀分布。记 $M_i$ 为收到 $i$ 次回答后的条件均值，$s_i$ 为给定此前回答时 $\norm{M_i-M_{i-1}}^2$ 的条件期望。展开平方再取平均，得
+\[
+ \sum_i\E s_i=\E\norm{M_t}^2-\norm{M_0}^2\le R^2.
+\]
+在 $M_i$ 处的预测值是落入观测档的各见证的预测值的平均，故仍位于该半开档内。现以 $m_i$ 表示在 $M_{i-1}$ 处的预测值。回答的条件标准差至多为 $1+(A/h)\sqrt{s_i}$。事实上，它不超过回答与旧预测之差的条件均方根。以新预测为中介，回答与新预测相差小于一。给定此前的回答，由柯西--施瓦茨不等式，两次预测之差的绝对值至多为 $\norm{a_i/b_i}\,\norm{M_i-M_{i-1}}\le(A/h)\norm{M_i-M_{i-1}}$。再用条件 $L^2$ 中的三角不等式即得所述上界。由链式法则及 $s\mapsto\log((1+(A/h)\sqrt{s})^2+1/12)$ 的凹性得到式~\eqref{eq:entropy}。旧预测到观测档的距离也不超过两次预测之差的绝对值，故第二种编码仍给出 $\sum_i\E W_i\le4K$。均值为 $u$ 的非负整值随机变量，其熵至多为 $G(u)$，这可由与同均值几何分布的比较得到，$u=0$ 时显然。由次可加性和凹性得式~\eqref{eq:coarse} 的最后一个界。投影证明还逐路径控制了第二种编码中整数距离 $W_i$ 之和。
+
+\paragraph{应用于二元串}
+以 $(1/2,\ldots,1/2)$ 为立方体的中心作平移。可取 $R=\sqrt n/2$ 及 $A=\sqrt n$，故 $K=nD/4$。以下各情形都考虑深度至多为 $t$ 的查询树，按前述方法补齐较短的路径。当 $D\to\infty$ 时，对固定的 $0<\eps<2$，取 $t=\floor{(2-\eps)n/\log D}$。式~\eqref{eq:entropy} 右端平均到每次查询至多为 $\tfrac12\log D+O(\log\log D)$，从而 $\log L\le(1-\eps/2+o(1))n$。当 $D\le C$ 且 $t=\floor{\alpha n}$ 时，同一上界给出 $\log L\le n/2$，其中固定的 $\alpha>0$ 取得充分小，可依赖于 $C$，因为 $\alpha\downarrow0$ 时 $\alpha\log(2+C/\alpha)\to0$。当 $D\to0$ 时，对固定的 $0<\eps<1$，取 $t=\floor{(1-\eps)n}$。于是 $4K/t\to0$，由式~\eqref{eq:coarse} 得 $\log L\le(1-\eps+o(1))n$。
+
+每个叶子返回一个串的确定性查询树至多能在 $L$ 个串上成功。先固定随机比特序列，再取平均，均匀输入下成功概率的上界即为上述 $L$ 的上界除以 $2^n$。这就证明了定理~\ref{thm:main} 中固定查询次数上限下的各个下界。
+
+\section{从比特到稀疏的计数错误}\label{sec:row}
+
+当 $D$ 有界时，逐位查询已足以证明上界。当 $D$ 充分大时，将串分为 $H$ 组，每组 $m=\ceil{n/H}$ 个比特，不足的部分用已知的零补齐，其中 $H$ 是稍后选定的二的幂。先指定各组内需要哪些计数，再同时估计所有组中同一个检测行的计数。第~4 节和第~5 节的校验将精确恢复所有计数。
+
+\begin{lemma}\label{le:detect}
+可在确定性多项式时间内构造 $[m]$ 的若干子集，其数目满足 $q_m\le(2+o(1))m/\log m$，利用它们的精确计数可在多项式时间内确定每个长度为 $m$ 的二元串，其中渐近式按 $m\to\infty$ 理解。
+\end{lemma}
+\begin{proof}
+我们采用 Bshouty 的傅里叶消去法 \cite[第~2.2--2.3 节]{bsh}。本文选列沿用该文定理~4 证明中取偶校验字子集的思路，具体列与定理~3 证明提纲中的列不同。下面完整给出二元构造和分块论证。对正整数 $d$，取 $2^d$ 行，行指标为 $z\in\bits^d$。对每个非空 $S\subseteq[d]$ 和 $0\le j<|S|$，生成一个二元列。按字典序选出 $S$ 上前 $2^j$ 个偶校验字。恰在 $z|_S$ 属于这些字时令该列对应元素为一。共有 $\sum_S |S|=d2^{d-1}$ 列。给每列分配一个隐藏比特，每行选取标为一的各列。
+
+按大小递减处理各集合 $S$，大小相同时按字典序。先从各行计数中减去所有已译出的贡献，再以 $(-1)^{\sum_{i\in S} z_i}$ 为权求剩余计数之和。其他尚未处理的集合都遗漏 $S$ 中的某个元素，翻转 $z$ 中相应的位即可抵消其贡献。列 $(S,j)$ 的贡献为其隐藏比特的 $2^{d-|S|+j}$ 倍。因此，除以 $2^{d-|S|}$ 后，二进制表示就给出 $S$ 对应的全部比特。
+
+令 $k=\floor{\log m}$。若 $k<2$，直接逐位查询。否则取 $d=k-3\ceil{\log k}$，若 $d<1$ 也逐位查询。其余情形按每块 $d2^{d-1}$ 个位置分块，补齐末块。所需行数至多为 $2m/d+2^d$，其中 $d\sim\log m$，且 $2^d=O(m/(\log m)^3)$。所有表格的规模与译码运算量均为多项式量级。
+\end{proof}
+
+\begin{lemma}\label{le:had}
+设 $H$ 为二的幂。固定引理~\ref{le:detect} 的检测矩阵的一行。以 $v\in\{0,\ldots,m\}^H$ 表示该行在 $H$ 个组中的计数。用 $H$ 次零偏移查询即可在同一取值范围内算出整数向量 $w$，满足
+\begin{equation}\label{eq:sparse}
+ |\{i:w_i\ne v_i\}|\le36h^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+记 $W$ 为从一阶矩阵 $[1]$ 出发，反复将 $W$ 替换为 $\left(\begin{smallmatrix} W&W\\ W&-W\end{smallmatrix}\right)$ 所得的 Sylvester 矩阵。其第一行全为正，且 $W^\top W=HI$。对 $W$ 的每一行 $a$，取满足 $W_{ai}=1$ 的各组内所选比特的并集。记 $u_a$ 为该集合的真实计数。将查询结果重新缩放即得到 $\bar u_a=h\floor{u_a/h}$。由于 $u_1$ 是所有组的总计数，有
+\[
+ Wv=2u-u_1\mathbf1,\qquad
+ \widetilde v=H^{-1}W^\top(2\bar u-\bar u_1\mathbf1).
+\]
+作逆变换前，各带符号测量值的误差绝对值至多为 $3h$，其中已包括共用总计数的误差。因此 $\norm{\widetilde v-v}^2\le H^{-1}H(3h)^2=9h^2$。将每项舍入到最近的整数，等距时向下取整，再截断到 $[0,m]$ 上，得到 $w$。每个出错项至少消耗 $1/4$ 的平方误差。
+\end{proof}
+
+\paragraph{例}
+仅以单个检测行为例说明逆变换。当 $H=4$ 时，第一个查询集合使用所有组，其余三个分别使用组对 $\{1,3\}$、$\{1,2\}$ 和 $\{1,4\}$。设 $m\ge3$，且所用检测行在每组中选取至少三个未补零的位置。若 $v=(2,1,3,0)$ 且 $h=2$，精确计数为 $(6,5,3,2)$，查询回答为 $(3,2,1,1)$，乘回 $h$ 后得到 $(6,4,2,2)$。逆变换给出 $(1,1,3,1)$。其中两处偏差在总和中相抵。即使总计数信息完全正确，纠错仍须识别带符号的误差。
+
+\section{用同一计数器精确测量校验值}\label{sec:checks}
+
+设某个查询集合的未知计数为 $u$，且 $0\le u\le M$。一次零偏移查询给出 $q=\floor{u/h}$。余数落在 $[0,\min(h-1,M-qh)]$ 内。对 $1\le j<h$，采用偏移量 $h-j$ 时，回答大于 $q$ 当且仅当余数至少为 $j$。因此，用二分搜索即可恢复 $u$，所需查询次数至多为
+\begin{equation}\label{eq:search}
+ 1+\ceil{\log\min(h,M+1)}
+\end{equation}
+即使 $h=1$ 也成立。例如，若 $h=1000$ 且 $M=7$，则初始查询后再作三次比较就够了。下文将用到这一对局部计数范围的依赖。
+
+\begin{lemma}\label{le:moment}
+对同一检测行取 $d$ 个槽位，分别放入互不相同的组，允许部分槽位改放已知的零。将各槽位的计数记为 $v_i$，其中 $1\le i\le d$。取素数 $p>\max\{m,d\}$ 和整数 $r\ge1$。用至多
+\[
+  2r\ceil{\log p}\big(1+\ceil{\log\min(h,dm+1)}\big)
+\]
+次查询即可在 $\F_p$ 中得到以下剩余类
+\begin{equation}\label{eq:mom}
+ s_j=\sum_{i=1}^d i^j v_i,\qquad 0\le j<2r.
+\end{equation}
+给定这些剩余类及 $\F_p$ 中任意一组当前标号，无须再作查询，就能找到使各矩与上述值一致且至多改动 $r$ 个槽位的唯一校正，或判定它不存在。已知上述剩余类和当前标号后，这一步校正计算的时间是 $d,r,\log p$ 的多项式。
+\end{lemma}
+\begin{proof}
+在 $[0,p-1]$ 中取各系数 $i^j$ 的代表元，写成二进制。对每个二进制位，恰将该位为一的系数所对应的各组中原先选定的坐标合并查询。计数至多为 $dm$，用式~\eqref{eq:search} 恢复。随后在计算中乘以该位的权，再模 $p$ 求和。因不同槽位所放的组互异，查询集合都是普通子集，尤其不需要将二进制位权用作查询系数。
+
+从测得的各矩中减去当前标号的各矩，得到 $z_0,\ldots,z_{2r-1}$。任意两个可能的校正至多在 $2r$ 个槽位上不同。若二者完全相同，结论显然。若二者在正数个槽位上取值不同，就从第一个矩方程起，取与差异槽位数相同的方程数。这些方程在差异槽位上构成可逆的 Vandermonde 方程组，故校正唯一。
+
+为判定存在性，求首一多项式 $P(X)=\sum_{j=0}^r c_jX^j$，使其次数为 $r$，且满足
+\[
+ \sum_{j=0}^r c_j z_{j+t}=0\qquad(0\le t<r).
+\]
+若存在支撑为 $I$、非零分量为 $e_i$ 的校正，则 $X^{r-|I|}\prod_{i\in I}(X-i)$ 是一个解。在存在这种校正的前提下，每个多项式解均满足 $\sum_{i\in I} i^t e_i P(i)=0$，其中 $0\le t<r$。由 Vandermonde 矩阵的列无关性，$P(i)=0$ 对 $I$ 中每个下标成立。用消元法求任一解，扫描 $d$ 个槽位编号，找出其中至多 $r$ 个根，再求这些根上的校正分量，并检验全部 $2r$ 个矩。多出的根可对应为零的校正分量。若任一个线性方程组无解或最终检验不通过，就不存在所求校正。上述步骤只需多项式次域运算。允许空校正。
+\end{proof}
+
+\paragraph{用一套校验覆盖全部槽位时的适用范围}
+先设 $\log D/\log\log n\to\infty$。取 $H$ 为不小于 $h^2\ceil{\log(2n)}^4$ 的最小的二的幂。则 $H=o(n)$，且 $\log m\sim\log D$。对全部 $H$ 个槽位一次应用引理~\ref{le:moment}，取 $r=36h^2$，按伯特兰定理选取介于 $\max\{2m,H\}$ 与其两倍之间的素数。对 $w$ 的校正由式~\eqref{eq:sparse} 保证存在。根据剩余类即可恢复相应整数。每个检测行额外需要 $O(h^2\log^2 n)=o(H)$ 次查询。将每行的查询总数 $H+o(H)$ 乘以 $q_m$ 即得这一区间内定理~\ref{thm:main} 的上界。若 $D\sim\log\log n$，则如此选取的 $H$ 已超过串长。下面缩短各校验所涉及的组数，同时保持足够的重叠，以纠正上述数量限制内位置任意的错误。
+
+\section{适用于任意慢发散的局部纠错}\label{sec:local}
+
+对 $D\ge2$，令 $\ell=\ceil{\log D}$，参数定义如下。
+\begin{align}
+ \Delta&=16^a=\min\{16^j:j\in\mathbb Z_{\ge0},\,16^j\ge\ell^{400}\},&
+ H&=\min\{2^j:j\in\mathbb Z_{\ge0},\,2^j\ge h^2\Delta^2\},\nonumber\\
+ r&=\ceil{\Delta^{99/100}},&
+ N&=s^2,\quad s=\ceil{\sqrt{H/\Delta}}.\label{eq:param}
+\end{align}
+这里 $a$ 可以为零。先处理充分大的 $D$，小参数下的回退规则稍后给出。特别地，$H/\Delta\ge1$ 且 $H\le N\Delta\le4H$。将一个检测行中的各组分别放在一个正则二部多重图的不同边上。每个组参加两套局部校验，其两个端点各对应一套。
+
+\subsection{图及其校验}
+在 $(\mathbb Z/s\mathbb Z)^2$ 上使用四个置换
+\[
+ (x,y)\longmapsto(x+2y+i,y),\qquad
+ (x,y)\longmapsto(x,y+2x+i),\qquad i=0,1,
+\]
+及其四个逆置换。令 $G_0$ 为这些置换矩阵之和，自环与重数均保留。我们使用 Hoory、Linial 和 Wigderson \cite[构造~8.1 和定理~8.2]{hlw} 明确陈述的谱界。在常数向量的正交补上，$G_0$ 的特征值至多为 $5\sqrt2$。该综述详细证明的是一个稍弱的估计，定理陈述中明确给出了这里使用的数值界。由于 $G_0$ 对称且范数至多为八，加上 $8I$ 后即为半正定。取
+\[
+ B=(G_0+8I)^a,\qquad \lambda=(8+5\sqrt2)^a\le\Delta^{98/100},
+\]
+其中 $8+5\sqrt2<16^{98/100}$。取上述 $N$ 个顶点的两个副本，将 $B$ 看作以这两个副本为两侧的二部图的边重数矩阵。每个顶点的度为 $\Delta$。对分属两侧的顶点集 $S,T$，有
+\begin{equation}\label{eq:mix}
+ e(S,T)\le \Delta |S||T|/N+\lambda\sqrt{|S||T|}.
+\end{equation}
+事实上，对 $\mathbf1_S^\top B\mathbf1_T$ 中的两个指示向量分别减去各自的均值，再对所得零均值向量使用算子范数界即可。边按重数计。
+
+先按两个端点的标号排序，再按平行边的序号排序。将 $H$ 个计数 $v_i$ 及其估计值 $w_i$ 放到前 $H$ 条边上，其余槽位的真实标号和估计标号均初始化为零。在每个顶点处，按这一顺序给关联边从 $1$ 至 $\Delta$ 编号。令 $P_0=\max\{2m,\Delta\}$，选满足 $p>P_0$ 的最小素数，则 $p\le2P_0$。为在每个顶点处计算式~\eqref{eq:mom}，应用引理~\ref{le:moment}，其中取 $d=\Delta$。各平行边分别占据不同的槽位，每个槽位承载一个不同的组或用于补零。这些就是该检测行的所有额外测量。
+
+\subsection{控制错误过多的顶点数}
+
+将当前标号视为 $\F_p$ 中的元素。每轮处理一侧的全部顶点，从左侧开始，两侧交替。在每个顶点处计算引理~\ref{le:moment} 的校正，若存在就加上它，否则保持该处标号不变。同一轮处理的各顶点的关联边集互不相交。补零边的真实标号始终为零，其估计标号在译码时可能改变。统计标号错误的边数时也计入补零边。
+
+\begin{lemma}\label{le:shrink}
+对上述图及校验，设初始估计满足式~\eqref{eq:sparse}。若 $r^2\ge72$ 且 $r^2\ge8\Delta^{196/100}$，则 $\ceil{\log N}+2$ 轮足以恢复所有真实标号。
+\end{lemma}
+\begin{proof}
+每轮开始前，令 $S$ 为待处理一侧中关联边标号出错数超过 $r$ 的顶点集。初始时有 $r|S|\le36h^2$，这是式~\eqref{eq:sparse} 的推论。由于 $N\ge H/\Delta\ge h^2\Delta$，可得
+\[
+ |S|/N\le36/(r\Delta)\le r/(2\Delta).
+\]
+在 $S$ 之外的每个顶点，真实校正位于允许的半径内且唯一。因此，即使局部过程在 $S$ 中的顶点处引入新的错误，本轮结束后每条仍有错误的边也都与 $S$ 中的顶点关联。
+
+设 $|S|/N\le r/(2\Delta)$，记下一轮开始前的相应集合为 $T$。每个 $T$ 中的顶点都有超过 $r$ 条来自 $S$ 的错误边。由式~\eqref{eq:mix}，
+\[
+ r|T|\le e(S,T)\le r|T|/2+\lambda\sqrt{|S||T|}.
+\]
+当 $T\ne\varnothing$ 时，移项并除以其大小的平方根，再平方得 $|T|\le4\lambda^2|S|/r^2\le|S|/2$，而 $T$ 为空时此界显然成立。故假设继续成立。经过 $\ceil{\log N}+1$ 次减半后，已无这样的顶点，再进行一轮即可消除全部剩余错误。因 $p>m$，每个真实剩余类都唯一确定相应的整数计数。
+\end{proof}
+
+\subsection{全部查询的计数}
+当 $D\to\infty$ 时，由式~\eqref{eq:param} 的参数选择得
+\[
+ \ell^{400}\le\Delta\le16\ell^{400},\qquad
+ H/n<2\Delta^2/D=o(1),\qquad
+ m\asymp D/\Delta^2,\qquad \log m\sim\log D.
+\]
+特别地，$m\le D+1$、$\log\Delta=O(\log\ell)$，且 $\log p=O(\ell)$。每个局部校验所用的二元查询集合的计数至多为 $\Delta m$，故即使 $\log h$ 大得多，精确测量也只需 $O(\ell)$ 次查询。在 $2N$ 个顶点上各取 $2r$ 个矩，除引理~\ref{le:had} 的查询外，额外代价为
+\[
+ O(Nr\ell^2)=O(H\Delta^{-1/100}\ell^2)=O(H/\ell^2)=o(H).
+\]
+这正是式~\eqref{eq:param} 中图的度数起作用之处。每个顶点的校验数与槽位数之比为 $O(\Delta^{-1/100})$，使得二进制系数展开和余数比较两项代价均可计入。迭代只使用已存储的各矩。因此，尽管迭代次数可能依赖 $\log H$，查询次数无须乘上该因子。全部检测行纠正后，对每个组应用引理~\ref{le:detect}。由于 $n\le Hm<n+H$，总查询次数至多为
+\[
+ q_m\big(H+O(H/\ell^2)\big)\le (2+o(1))\,n/\log D.
+\]
+
+\paragraph{哪些选择依赖回答}
+检测行、图以及由矩系数的各二进制位确定的子集，都可根据 $n,h$ 预先准备。对每个这样的子集，先求出商。式~\eqref{eq:search} 前所述的比较偏移量仅由该子集的回答决定。为设计校验，算法无须事先定位任何一条错误边，尤其无须假设局部译码器能识别自己的错误输出。
+
+\paragraph{统一算法及位代价}
+若 $D<2$，则逐位查询。否则计算式~\eqref{eq:param} 的参数。若 $H\ge n$ 或引理~\ref{le:shrink} 的任一数值条件不成立，也逐位查询。计算对数的向上取整时，先清除分母，再与二的幂比较。固定有理数次幂的比较可化为整数幂的比较。当 $D\to\infty$ 时，由 $H/n\to0$、$r\to\infty$ 和 $r^2/\Delta^{196/100}\ge\Delta^{2/100}$，上述检验最终都会通过。为使查询次数不超过 $n$，下式成立时也逐位查询
+\[
+ q_m\big[H+4Nr\ceil{\log p}(1+\ceil{\log\min(h,\Delta m+1)})\big]>n.
+\]
+根据相同的估计，沿满足 $D\to\infty$ 的任意序列，左端这一可计算的上界均为 $o(n)$。
+
+预先计算参数所需时间是 $n$ 和 $\log(1+h)$ 的多项式。通过规模检验后，所有矩阵、边表和模数的维数与元素大小都以 $n$ 的多项式为界。选取素数时，在伯特兰定理保证的范围内用试除法搜索即可。可显式构造图的幂，逆变换使用以 $H$ 为分母的有理数运算，局部求解采用确定性消元法。除已指定的等距向下取整外，其余并列情形和枚举均可按固定字典序处理。写出每个偏移量至多需要 $O(\log(1+h))$ 位。定理~\ref{thm:main} 得证。
+
+\section{适用范围}
+定理讨论查询次数，不预设串中一的个数或出现位置。式~\eqref{eq:param} 中固定幂次很大，因此上述构造给出的是渐近结果，证明未给出实际适用的规模分界。自适应步骤包括对未知余数的比较。为测得计算各矩所需的计数，我们固定查询集合并改变偏移量。证明没有给出相同代价下的非自适应保证。若允许量化前出现任意加性误差，比较结果就不再保证正确。例如，取 $h=5$，用偏移量 $0,3$ 判断余数是否至少为 $2$。若两次查询都对同一真实计数加一，则 $u=1$ 时回答对由 $(0,0)$ 变为 $(0,1)$，而 $u=3$ 时回答对 $(0,1)$ 保持不变。对于较小的正扰动，若在量化前给整数计数加上固定的 $0<\eta<1$，则所有回答均保持不变。
+
+\clearpage\section*{核验与披露}
+Lean 核验涵盖余数比较、有限分布的方差恒等式以及后验均值论证中的标量距离界。关于舍入误差、初始坏顶点数及其收缩，只核验了以数值界为前提的标量推论。这些前提的推导、查询记录界、谱估计、矩译码、重建算法和复杂度分析仍依赖上述证明及所引文献。
+
+生成式人工智能工具参与了定理证明的推导、Lean 代码编写和论文起草。
+
+\small
+\begin{thebibliography}{10}
+\bibitem{bsh} N. H. Bshouty.
+\href{https://www.cs.mcgill.ca/~colt2009/papers/004.pdf#page=4}{Optimal algorithms for the coin weighing problem with a spring scale}.
+COLT, 2009.
+\bibitem{pa} K. Crammer, O. Dekel, J. Keshet, S. Shalev-Shwartz and Y. Singer.
+\href{https://www.jmlr.org/papers/volume7/crammer06a/crammer06a.pdf#page=12}{Online passive-aggressive algorithms}.
+J. Mach. Learn. Res. 7 (2006), 551--585.
+\bibitem{em} A. Emad and O. Milenkovic.
+\href{https://doi.org/10.1109/TIT.2014.2327630}{Semiquantitative group testing}.
+IEEE Trans. Inform. Theory 60 (2014), 4614--4636.
+Section and theorem numbers refer to the \href{https://arxiv.org/pdf/1210.2484v2#page=55}{authors' version, arXiv:1210.2484v2}.
+\bibitem{he} Z. He.
+\href{https://api.datacite.org/dois/10.5281/zenodo.25025836}{The sharp leading constant for adaptive binary coin weighing}.
+DataCite metadata abstract, DOI 10.5281/zenodo.25025836, 2026. The repository record was unavailable at the time of consultation.
+\bibitem{hlw} S. Hoory, N. Linial and A. Wigderson.
+\href{https://doi.org/10.1090/S0273-0979-06-01126-8}{Expander graphs and their applications}.
+Bull. Amer. Math. Soc. 43 (2006), 439--561. See \href{https://webusers.imj-prg.fr/~julien.marche/Ref_GL_GT/LinialHooryWigderson_expander_survey.pdf#page=65}{p.~503}.
+\bibitem{itw} Y.-H. Li and I.-H. Wang.
+\href{https://doi.org/10.1109/ITW46852.2021.9457606}{Combinatorial quantitative group testing with adversarially perturbed measurements}.
+2020 IEEE Information Theory Workshop, held in 2021, 1--5. Lemma numbers refer to the \href{https://homepage.ntu.edu.tw/~ihwang/Eprint/itw20cqgt.pdf#page=3}{authors' version}.
+\bibitem{li} Y.-H. Li and I.-H. Wang.
+\href{https://arxiv.org/pdf/2101.12653v3#page=8}{Non-adaptive combinatorial quantitative group testing with adversarially perturbed measurements}.
+arXiv:2101.12653v3, 2022.
+\bibitem{ri} O. Rioul.
+\href{https://perso.telecom-paristech.fr/rioul/publis/202205rioul.pdf}{Gaussian bounds for discrete entropies}.
+Author's manuscript, 2022, equation (3) and Section II-A.
+\bibitem{roth} R. M. Roth and V. Skachek.
+\href{https://doi.org/10.1109/TIT.2006.878232}{Improved nearly-MDS expander codes}.
+IEEE Trans. Inform. Theory 52 (2006), 3650--3661.
+See the \href{https://arxiv.org/pdf/cs/0601090v2#page=4}{authors' version, arXiv:cs/0601090v2}.
+\bibitem{zem} G. Z\'emor.
+\href{https://courses.grainger.illinois.edu/cs598sgt/sp2015/zemor.pdf#page=2}{On expander codes}.
+IEEE Trans. Inform. Theory 47 (2001), 835--837.
+\end{thebibliography}
+\end{document}
