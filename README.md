@@ -2,6 +2,8 @@
 
 Jiming Zhang · 19 December 2026 · Research preprint, not peer reviewed
 
+**Correction to the introduction (p. 2, [source line 56](papers/adjustable-offsets/en/main.tex#L56)).** The bound of $36h^2$ incorrect entries applies to the integer vector obtained **after** rounding the inverse transform to the nearest integer (ties down) and clipping each entry to $[0,m]$. It does not apply to the real vector immediately after inversion. [Lemma 4 and its proof](papers/adjustable-offsets/en/main.tex#L140-L153) already include these steps. The algorithm and main theorem are unchanged.
+
 [English PDF](papers/adjustable-offsets/en/main.pdf) · [LaTeX](papers/adjustable-offsets/en/main.tex) · [Scope and references](papers/adjustable-offsets/SCOPE.md) · [Proof index](LEAN.md) · [Lean source](lean/) · [ZIP](lean-source.zip)
 
 Suppose a counter only reports complete batches of five. A subset containing ten ones and a subset containing fourteen ones both return two. Adding one before division separates them: the replies become two and three. How many such measurements suffice to recover every bit of an unknown binary string?
