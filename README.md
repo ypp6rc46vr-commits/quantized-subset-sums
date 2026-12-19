@@ -1,14 +1,22 @@
-# Exact recovery from quantized subset sums with adjustable offsets
+# Quantized subset sums and counts
 
-Jiming Zhang · 19 December 2026 · Research preprint, not peer reviewed
+Jiming Zhang · Research preprints, not peer reviewed
+
+## Quantized counts without offsets: Exact recovery and the cost of a first batch
+
+[English PDF](papers/without-offsets/en/main.pdf) · [LaTeX](papers/without-offsets/en/main.tex) · [Reading note](papers/without-offsets/en/READING_NOTE_v03.md) · [Proof scope](papers/without-offsets/) · [Lean ZIP](papers/without-offsets/lean-source.zip)
+
+Without an adjustable offset, a single random batch recovers dense binary strings at the adaptive leading cost in the fine-bin regime. A separate two-choice problem quantifies how the size of the first batch changes the total number of tests.
+
+## Exact recovery from quantized subset sums with adjustable offsets
 
 **Current version (v05)** · [English PDF](papers/adjustable-offsets/v05/en/main.pdf) · [LaTeX](papers/adjustable-offsets/v05/en/main.tex) · [中文译稿](papers/adjustable-offsets/v05/zh/main.pdf) · [中文源码](papers/adjustable-offsets/v05/zh/main.tex)
 
 [Errata](papers/adjustable-offsets/v05/en/ERRATA.md) · [勘误](papers/adjustable-offsets/v05/zh/ERRATA.md) · [Version archive](ARCHIVE.md) · [Proof index](LEAN.md)
 
-Version 5 states explicitly where the integer rounding is used and counts the bin width only once in the normalized prediction estimate. The construction and main theorem are unchanged. The proof checks below cover the same selected steps, not the entire paper.
+Version 5 states explicitly where the integer rounding is used and counts the bin width only once in the normalized prediction estimate. The construction and main theorem are unchanged. The adjustable-offset proof checks below cover the same selected steps, not the entire paper.
 
-## Problem
+### Problem
 
 Suppose a counter only reports complete batches of five. A subset containing ten ones and a subset containing fourteen ones both return two. Adding one before division separates them: the replies become two and three. How many such measurements suffice to recover every bit of an unknown binary string?
 
@@ -18,7 +26,7 @@ $$
 \left\lfloor\frac{\sum_{i\in S} x_i+c}{h}\right\rfloor.
 $$
 
-## Results
+### Results
 
 Write $D=n/h^2$. The paper gives the following bounds on the minimum worst-case number of queries for deterministic exact recovery:
 
@@ -32,7 +40,7 @@ One algorithm attains the upper bounds in time polynomial in $n$ and the bit len
 
 The lower bounds also apply to randomized strategies with a worst-case query cap and success probability bounded away from zero on uniformly distributed inputs.
 
-## Reproduction
+## Reproduction for the adjustable-offset paper
 
 Compile the standalone sources three times each in their directories, using pdfLaTeX for English and XeLaTeX for Chinese. With elan installed, run the following from the repository root:
 

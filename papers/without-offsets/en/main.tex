@@ -1,0 +1,948 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=28mm,vmargin=25.4mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,needspace}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{155260}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdfauthor={Jiming Zhang},pdftitle={Quantized counts without offsets: exact recovery and the cost of a first batch}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\ind}{\mathbf 1}
+\allowdisplaybreaks
+\raggedbottom
+\title{Quantized counts without offsets\\[3pt]\large Exact recovery and the cost of a first batch}
+\author{Jiming Zhang}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A test reports the number of complete groups of $h$ hits in a pool.
+For any binary string of length $n$ and weight at least $n/4$, a single
+random batch recovers the string with probability at least $2/3$ using
+$(2+o(1))n/\log_2(n/h^2)$ tests as $n/h^2\to\infty$.
+This matches an adaptive lower bound. A random part of the input supplies
+additions to the counts whose values become known only during decoding.
+We also consider $b$ positions with two choices each, one or both acceptable.
+A test makes at most one choice per position and counts acceptable choices
+in the same bins. The task is to choose correctly everywhere.
+For $\sqrt b\le h\le\lceil b/2\rceil$, one batch costs $\Theta(h\sqrt b)$
+tests. In this range, if the first batch is limited to $a$ tests for an integer
+$a\ge1$, the optimal two-batch total is $\Theta(b+h^{3/2}/a)$. All upper bounds have polynomial-time
+decoders. We give a conditional transfer to coordinate ordering with three
+allowed local tests and unrestricted output.
+\end{abstract}
+
+\section{What a count reveals}
+With $h=10$, a pool with 19 hits and one with 10 hits both return 1.
+One more hit separates them. In a fixed batch even a known extra hit can
+be hard to arrange. Our first problem allows only subsets of the original
+positions. Our second problem allows a choice of what counts as a hit at
+each position. There, uncertainty about the fraction of positions accepting
+both choices can make a single batch much more expensive than two.
+
+\paragraph{Convention.}
+All logarithms are binary unless written $\ln$. In each problem $h$ is
+a known positive integer. Every test returns the full quotient
+$\lfloor Z/h\rfloor$ for its hit count $Z$. The algorithm cannot add an
+offset or count a position twice in a test. A batch is fixed before any
+of its answers arrive. Computation after the answers, including successive
+decoding of parts of a batch, is free in the test count. We minimize
+the worst-case number of tests, over inputs and random tapes, subject to
+success probability at least $2/3$ on \emph{each} input. The random table
+need not work simultaneously on all inputs. Lower bounds in the two query
+problems allow unlimited computation. Our algorithms use polynomial time
+and polynomially many fair bits in the worst case.
+
+\begin{theorem}[Binary recovery for sufficiently large $n$]\label{th:binary}
+A hidden $x\in\{0,1\}^n$ has at least $n/4$ ones. A test of $S\subseteq[n]$
+counts $\sum_{j\in S}x_j$. Put $D=n/h^2$.
+For exact recovery the one-batch and fully adaptive complexities are both
+\[
+ (2+o(1))\,n/\log D \quad(D\to\infty),
+ \qquad \Theta(n)\quad(D\asymp1).
+\]
+Constants in the latter statement can depend on the bounds on $D$.
+\end{theorem}
+
+For unrestricted binary inputs, if $h>1$ the all-zero input and a singleton
+have identical answers to every test. By comparison, in the adjustable-offset
+model of \cite[Theorem~1]{offsets}, deterministic recovery of every input is
+possible with the same fine-bin leading term. There the algorithm can
+adapt the offset to earlier replies. Here we create randomness in the
+residue without knowing any initial ones.
+
+\paragraph{Choice problem.}
+A word $x\in\{0,1,*\}^b$ specifies the acceptable sides. A star accepts
+both sides. A test uses symbols $0,1,F$, with $F$ an abstention that
+always misses. Each other symbol scores one hit if acceptable.
+The output must be binary and agree with all nonstars. For example,
+on $(0,*,1,1,*)$ the test $(0,1,F,0,1)$ scores three hits, giving 1
+when $h=2$. Two valid outputs are $(0,0,1,1,0)$ and $(0,1,1,1,0)$.
+We assume $1\le h\le\lceil b/2\rceil$, so at least one of the two
+constant-side tests has a positive reply.
+
+\begin{theorem}[Choice and batching]\label{th:choice}
+Put $D=b/h^2$. The optimal costs are as follows.
+\[
+\begin{array}{lcc}
+\toprule
+ &\text{One batch}&\text{Fully adaptive}\\
+\midrule
+D\to\infty &(2+o(1))b/\log D &(2+o(1))b/\log D\\
+D\asymp 1 &\Theta(b)&\Theta(b)\\
+D\to0 &\Theta(h\sqrt b)&(1+o(1))b\\
+\bottomrule
+\end{array}
+\]
+Uniformly for $\sqrt b\le h\le\lceil b/2\rceil$, the optimal total for
+two batches with at most $a$ tests in the first ($a$ a nonnegative integer) is
+\begin{equation}\label{eq:pilot}
+ T_a=\begin{cases}
+ \Theta(h\sqrt b),&a=0,\\
+ \Theta(b+h^{3/2}/a),&a\ge1 .
+ \end{cases}
+\end{equation}
+For every allowed $h$, deterministic strategies use at most $3b$ tests
+in two batches or $b+O(\sqrt b)$ in three.
+\end{theorem}
+
+When $h$ is proportional to $b$, a linear total in two batches requires
+a first batch of size $\Omega(\sqrt b)$, and $\Theta(\sqrt b)$ suffices. A single first
+test suffices for a linear two-batch total when $\sqrt b\le h\le b^{2/3}$. Even
+though the required output can ignore stars, their unknown frequency
+determines where a typical pool crosses a bin boundary. The first-batch lower bound does not extend to three batches. First test side zero at every position. If the reply is positive use that side, and otherwise use side one, since the two hit counts sum to at least $b$. Ask all $b$ prefixes of the chosen side, then use the $b$ deletion and addition tests of Section~\ref{sec:coarse} below.
+Section~\ref{sec:application} gives a setting in which the acceptable
+sides are encoded by explicit polynomial systems. It states the additional
+complexity assumptions needed when the algorithm can read the systems.
+
+\paragraph{Earlier work.}
+Equally spaced thresholds occur in semiquantitative group testing
+\cite[Section~II]{em}. Each choice test can be written with two indicator
+columns per position and at most one selected member of each pair.
+Recovering all $2b$ indicators would impose a stronger output requirement.
+Cheng, Jaggi and Zhou \cite[Sections~2--3 and Corollary~1]{cheng}
+analyze Bernoulli designs and itemwise statistics, with their threshold
+corollary in the sparse regime. We repeatedly reduce the error by
+selecting useful rows during decoding. For the converse, Bshouty
+\cite[Lemmas~4--5]{local} sums the entropy supplied by an OR test over
+scales of the number of defectives. We integrate across a dense interval
+and account for all thresholds. The second batch requires an estimate
+on each subinterval left by the first.
+
+For exact counts we use Fourier elimination as in Bshouty
+\cite[Theorem~3]{bsh}. The even-parity subsets in Lemma~\ref{lem:exact} follow the column selection in Section~2.3 and the proof of Theorem~4 there. The binary specialization and block sizes are also in \cite[Lemma~3]{offsets}. We include the proof.
+Li and Wang \cite[Sections~III and IV-A]{itw} combine a detecting matrix
+with a Sylvester matrix and split signed measurements into two binary
+tables for adversarial perturbations and approximate recovery.
+The use of a single table pooling the positive groups in each Sylvester row follows \cite[Lemma~4]{offsets}, where a shared total is subtracted before inversion. Here a vacant group absorbs the common term.
+A random reference sample and independent correction rows allow arbitrarily slow divergence of $D$ without adjustable offsets.
+The idea of removing a known random addition at the decoder is classical
+in quantization \cite[p.~2371]{gray}. Here the addition consists entirely
+of unknown input bits. Both leaf bounds in Lemma~\ref{lem:tree} follow by specializing Proposition~2 of
+the public preprint \cite{offsets}. Its Section~2 also gives the posterior-mean argument and the adjacent-bin encoding.
+The indexed abstract of He on exact weighing describes a related method \cite{he}. We use no result from that abstract.
+
+\section{Adaptive transcript bounds}\label{sec:adaptive}
+Use $n$ for the length in either problem, restricting the choice inputs
+to binary words. A test then has the form
+$Y=\lfloor(c+\langle v,X\rangle)/h\rfloor$ with $\|v\|_2\le\sqrt n$.
+For example, choosing 0 contributes $1-X_j$. Fix all auxiliary data. For the comparison with Proposition~2 only, center the cube at $(1/2,\ldots,1/2)$ and absorb the translation into the query constant.
+In \cite[Proposition~2]{offsets} this gives radius $R=\sqrt n/2$, norm bound $A=\sqrt n$ and $K=n^2/(4h^2)$. For $x=\sqrt{K/t}$ the first bound below uses $\sqrt{(1+x)^2+1/12}\le 1+x+1/\sqrt{12}$. The second uses $4K/t=n^2/(th^2)$.
+We return to the original binary $X$ and the original constant $c$. We include the posterior-mean proof to explain its use in simulating queries on a fixed polynomial system.
+
+\begin{lemma}\label{lem:tree}
+For a deterministic tree padded to $t\ge1$ tests, let $L$ be the number
+of leaves reached by binary inputs. With
+$G(u)=(1+u)\log(1+u)-u\log u$ and $G(0)=0$,
+\begin{align}
+ \log L &\le t\log\!\left(\sqrt{2\pi e}
+ \left(1+1/\sqrt{12}+n/(2h\sqrt t)\right)\right),\label{eq:tree}\\
+ \log L &\le t\left(1+G(n^2/(th^2))\right).\label{eq:adjacent}
+\end{align}
+\end{lemma}
+\begin{proof}
+Take $X$ uniform on one witness per reached leaf. For the answer history
+$\mathcal F_i$ put $M_i=\E[X\mid\mathcal F_i]$ and
+$s_i=\E[\|M_i-M_{i-1}\|_2^2\mid\mathcal F_{i-1}]$.
+Orthogonality of the differences gives
+$\sum_i\E s_i\le\E\|X-\frac12\ind\|_2^2=n/4$.
+At a node let $m$ and $m'$ denote the scalar predictions
+$(c+\langle v,M\rangle)/h$ before and after the answer.
+Then $Y\le m'<Y+1$ and $\E[(m'-m)^2\mid\mathcal F_{i-1}]\le ns_i/h^2$.
+Thus the conditional standard deviation of $Y$ is at most
+$1+\sqrt{ns_i}/h$. Adding independent uniform noise on a unit interval
+turns discrete entropy into differential entropy and adds variance $1/12$.
+The Gaussian entropy bound, the chain rule and Jensen's inequality over
+nodes and times give \eqref{eq:tree}, since the transcript has entropy
+$\log L$.
+
+For the second estimate take an integer $j$ nearest to $m$. Encode $Y$
+by the bit $Y\ge j$ and its integer distance $W$ from $\{j-1,j\}$.
+If $W\ge1$, then $|m'-m|\ge W-1/2\ge W/2$. Hence
+$\E[W\mid\mathcal F_{i-1}]\le4ns_i/h^2$.
+A nonnegative integer of mean $u$ has entropy at most $G(u)$ by
+comparison with the geometric law of that mean. Concavity of $G$ now
+gives \eqref{eq:adjacent}.
+\end{proof}
+
+For comparison, the regression inequality of Crammer et al.\
+\cite[Lemma~6]{pa} also bounds motion toward successive answer intervals.
+Centering again for this comparison, take feature $v/h$, target $Y+1/2-(c+\langle v,\ind/2\rangle)/h$
+and tolerance $1/2$. The centered witness has zero loss. Projection
+from zero successively onto the closed slabs decreases squared distance
+to the witness by at least the squared prediction loss divided by
+$\|v/h\|_2^2$ each time, by the projection inequality. Constant tests
+need no update. This gives a pathwise squared loss budget $n^2/(4h^2)$.
+
+\paragraph{Consequences.}
+For fixed $0<\epsilon<1$, substitute $t=\lfloor(2-\epsilon)n/\log D\rfloor$
+in \eqref{eq:tree} when $D\to\infty$. The logarithm there is
+$\frac12\log D+O(\log\log D+1)$.
+For $D=O(1)$, taking $t=\lfloor c_0n\rfloor$ with sufficiently small
+$c_0>0$ also gives $\log L\le(1-\delta)n$ for some $\delta>0$, since
+$c_0\log(1+c_0^{-1/2})\to0$. For $D\to0$ use
+$t=\lfloor(1-\epsilon)n\rfloor$ in \eqref{eq:adjacent} and $G(o(1))=o(1)$.
+In each case one output per leaf succeeds on at most $L$ binary inputs.
+Uniform measure on the allowed binary words, at least $2^{n-1}$ words,
+therefore gives success below $1/4$ for large $n$, even after averaging
+over random tapes. This proves all the adaptive lower bounds.
+
+\section{Information about an unknown fraction of stars}\label{sec:integral}
+Assume $\sqrt b\le h\le\lceil b/2\rceil$. Draw $q$ uniformly on $[1/2,3/4]$.
+Independently given $q$, each position is a star with probability
+$2q-1$ and otherwise a fair bit. Fix the tape and any auxiliary data.
+For a transcript $Y$ let $E$ denote success. We may even give the decoder
+$q$ and the star set $J$. Given these, the remaining bits have entropy
+$b-|J|$. Given also $Y$, one bit indicates success. On success the
+remaining bits are then determined, and on failure at most $b-|J|$ bits
+suffice. Thus
+\[
+ \E[\ind_E(b-|J|)]\le 1+\HH(Y\mid q,J)\le 1+\HH(Y\mid q).
+\]
+As $\E\big||J|-b(2q-1)\big|\le\sqrt b/2$, this implies
+\begin{equation}\label{eq:mass}
+ \Pr(E)\le b^{-1/2}+2(1+\HH(Y\mid q))/b .
+\end{equation}
+Conditional entropy here averages discrete entropies over the parameter.
+
+For a fixed test with $s$ active positions, $Z$ has law
+$\operatorname{Bin}(s,q)$ at parameter $q$. Write $H_s(q)$ for the entropy
+of its quotient. It vanishes for $s<h$. Otherwise each threshold $jh$,
+$1\le j\le\lfloor s/h\rfloor$, gives a bit. The probability of disagreement
+with the comparison using $sq$ is at most $\exp(-2(jh-sq)^2/s)$ by
+Hoeffding's inequality. Since binary entropy is at most $C\sqrt u$
+when the smaller mass is $u$, subadditivity gives
+\begin{equation}\label{eq:gaussian}
+ H_s(q)\le C\sum_{1\le j\le s/h}\exp(-s(q-jh/s)^2).
+\end{equation}
+Each summand integrates to $O(1/\sqrt s)$, giving $O(\sqrt b/h)$ in total.
+Consequently a single batch of $t$ tests has success probability
+$O(b^{-1/2}+t/(h\sqrt b))$. This is below $1/4$ for a sufficiently small
+constant times $h\sqrt b$ tests and all large $b$.
+
+\paragraph{Two batches.}
+Here $t$ bounds the worst-case total number of tests across both batches. For the analysis replace each first reply by $\lfloor sq/h\rfloor$.
+The same integration bounds the probability of any replacement error by
+$O(a\sqrt b/h)$. Until such an error the two procedures agree.
+The vector of replacements is componentwise monotone with at most $ab/h$
+jumps. On each resulting interval $I$ the entire second batch in the
+modified procedure is fixed. We can pad that batch to $t$ tests and
+define arbitrary legal behavior on impossible first transcripts.
+
+For an interval of length $\ell$,
+\begin{equation}\label{eq:local}
+ \int_I H_s(q)\,dq\le C\big(\ell\sqrt b/h+1/\sqrt h\big).
+\end{equation}
+For $s\ge h$ there are at most $1+\ell s/h$ centers in $I$. On either
+side the exterior centers have successive distances at least $kh/s$,
+$k=0,1,\ldots$, from the closest endpoint. Their integrals sum to at most
+$C s^{-1/2}\sum_{k\ge0}\exp(-k^2h^2/s)=O(s^{-1/2})$ by the Gaussian
+tail bound and $h^2\ge b$. This proves \eqref{eq:local}. The endpoint
+term allows the second batch to use as few as $h$ active positions.
+
+Given $q$ the replacements have zero entropy. Summing \eqref{eq:local}
+over intervals, accounting for the density 4, and using subadditivity
+for the modified transcript $Y$ gives
+\[
+ \HH(Y\mid q)\le Ct\left(\sqrt b/h+(1+ab/h)/\sqrt h\right).
+\]
+Applying \eqref{eq:mass} and restoring the possible replacement error
+bounds the true success probability for $a\ge1$ by
+\[
+ C'\left(b^{-1/2}+a\sqrt b/h+ta/h^{3/2}\right).
+\]
+If $a\le c_1h^{3/2}/b$, then $a\sqrt b/h\le c_1\sqrt{h/b}$.
+Taking $c_1$ and then $c_2$ sufficiently small gives success below $1/4$
+for $t\le c_2h^{3/2}/a$. For larger $a$ this cost is $O(b)$, covered by
+Lemma~\ref{lem:tree}, which also supplies the linear term for every $a$.
+These distributional bounds hold tape by tape, proving the lower half
+of \eqref{eq:pilot}.
+
+\section{Correcting estimates using a fixed table}\label{sec:correct}
+We give a common decoder for dense binary inputs, choice tests with many
+active positions, and choice tests with only order $h$ active positions
+in expectation. The main step is to select rows for deciding position $j$
+without inspecting the test symbol at $j$. The filter preserves the sign
+and at least a constant fraction of the magnitude of a nonzero mean signal while controlling the variance.
+
+\paragraph{Rows and parameters.}
+The next two lemmas analyze given row distributions for real $p\in[0,1]$ subject to their stated hypotheses. Exact sampling with a bounded number of fair bits is required only for the dyadic parameters used by our algorithms. Use $N$ for length. In a binary row let $a_j$ be an independent fair
+inclusion bit and $D_j=2a_j-1$. In a choice row select $0,1,F$ independently
+at each position with probabilities $p/2,p/2,1-p$, and put $D_j=1,-1,0$
+respectively. Use $p=1$ as a convention for binary rows.
+For any tentative word $z$ let $X_j(z)$ be the hit indicator and
+$\mu_j(z)=\E X_j(z)$. Write $Z(z)=\sum_j X_j(z)$ and use subscript $-j$
+to omit $j$. In the binary case put $M(z)=\sum_j z_j$ and
+$\mu_j(z)=z_j/2$. For choice rows put
+\[
+ M(z)=(N+\#\{j:z_j=*\})/2,\qquad
+ \mu_j(z)=\begin{cases}p&z_j=*,\\ p/2&z_j\ne *.\end{cases}
+\]
+The true mean $m=\E Z(x)$ is $M(x)/2$ or $pM(x)$, respectively.
+A guess for $M(x)$ specifies a value of $m$ and a positive multiple $A$
+of $h$. We observe $Y_A=\ind_{\{Z(x)\ge A\}}$ from the quotient.
+The analysis uses the correct guess. The algorithm tries all guesses in
+a prescribed set of at most $N+1$ possibilities, sharing the same rows
+whenever $p$ is the same.
+
+\begin{lemma}[One table per inclusion probability]\label{lem:correct}
+Under these laws, draw all rows independently, sharing a table among guesses with the same $p$. For each distinct inclusion probability $p$ tried, put $k=Np$ and assume $k\ge c_0\sqrt N$ with the same fixed $c_0>0$.
+Include the correct guess. Only for that guess and its associated parameter do we require, uniformly in $j$,
+\begin{equation}\label{eq:localmass}
+ \Pr(Z_{-j}(x)=A-1)\ge c/\sqrt k,\qquad
+ \sup_u\Pr\left(\sum_{\ell\notin B}X_\ell(x)=u\right)\le C/\sqrt k
+ \quad(|B|\le N/32+1).
+\end{equation}
+Use $r_0=N$ without an initial estimate. Otherwise assume an estimate
+independent of the entire collection of correction and validation rows, with at most $r_0$ symbol errors, $1\le r_0\le N/32$.
+Every disagreement with $x$ counts, including a star on just one side. For each distinct $p$ allocate, using its own $k$,
+\begin{equation}\label{eq:rows}
+ O\left(\sqrt{Nr_0}\,(1+\log(N/r_0))
+       +\frac{N}{\sqrt k}\log^2(2N)\right)
+\end{equation}
+rows, with constants uniform under the assumptions. With probability
+at least $99/100$ the procedure recovers the exact binary word or outputs
+an acceptable choice word. For $p=1$ in the binary case the second term
+can be reduced to $O(\sqrt N\log(2N))$.
+\end{lemma}
+\begin{proof}
+For any event $U$ using only other positions in the row,
+\begin{equation}\label{eq:stat}
+ \E[\ind_U D_jY_A]=\gamma(x_j)\Pr(U,Z_{-j}(x)=A-1),
+\end{equation}
+where $\gamma(x_j)=x_j/2$ for binary tests and
+$\gamma(0),\gamma(1),\gamma(*)=p/2,-p/2,0$ for choice tests.
+Indeed, away from the critical count $A-1$ the two equally likely
+opposite signs cancel. At the critical count only a hit counts.
+
+For the first pass without an estimate take $U$ certain. Otherwise,
+given an estimate $z$ with at most $r\le N/32$ errors, retain the event
+\[
+ U=\left\{\left|Z_{-j}(z)-\sum_{\ell\ne j}\mu_\ell(z)-(A-m)\right|
+          \le L(1+\sqrt{pr})\right\}
+\]
+for a large fixed $L$. Condition on the row symbols on
+$I=\{\ell\ne j:z_\ell\ne x_\ell\}$. The untouched sum has maximum point
+mass $C/\sqrt k$, so $\Pr(U)\le C_L(1+\sqrt{pr})/\sqrt k$.
+To check the signal, put
+\[
+ B_I=\sum_{\ell\in I}\left(X_\ell(z)-X_\ell(x)
+                        -\mu_\ell(z)+\mu_\ell(x)\right).
+\]
+Its variance is at most $pr$ since an inactive symbol contributes zero
+raw difference. On $Z_{-j}(x)=A-1$ the expression inside the absolute
+value equals $B_I+\mu_j(x)-1$. Given the symbols on $I$, the critical
+event has probability at most $C/\sqrt k$. Integrating only over
+$|B_I|>L(1+\sqrt{pr})-1$ therefore bounds the discarded critical mass
+by $O(L^{-2}/\sqrt k)$ by Chebyshev's inequality.
+Choose $L$ so that at least $c/(2\sqrt k)$ remains.
+
+The nonzero means in \eqref{eq:stat} now have magnitude at least
+$\eta=c'p/\sqrt k$ for some fixed $c'>0$. The variance is at most
+$p\Pr(U)\le C'p(k^{-1/2}+\sqrt{r/N})$, also valid for the unfiltered
+pass with $r=N$. Average the statistic over \emph{all} rows in the pass,
+assigning zero to discarded rows. Classify the mean as positive, zero
+or negative using thresholds $\pm\eta/2$. In binary tests only a positive
+classification indicates a one. For choice tests classify positive, negative and zero as $0,1,*$, respectively.
+
+Let $r_i=r_0/32^i$, $d=\lceil\log(N/r_0)\rceil$. At every $i\ge0$ with
+$r_i\ge1$ allocate a fresh, predetermined group of
+\[
+ m_i=\left\lceil C_1(i+1+d)N(k^{-1/2}+\sqrt{r_i/N})\right\rceil
+\]
+rows. Conditional on the successful history of the correct branch alone, Bernstein's
+inequality for bounded summands gives error per coordinate at most
+$2\exp(-c_1 C_1(i+1+d))$, since $k=Np$. Markov's inequality bounds the
+probability of more than $r_i/32$ errors by
+\[
+ 2\cdot32^{i+1}(N/r_0)\exp(-c_1 C_1(i+1+d)).
+\]
+For $C_1$ sufficiently large the sum is at most $1/200$. The factor
+$N/r_0$ accounts for reconsidering every position even with a good
+starting estimate. The last target is below one, so the correct branch
+has produced the true word. Summing $m_i$ gives \eqref{eq:rows}.
+For binary rows $k=N$, hence $k^{-1/2}\le\sqrt{r_i/N}$ at every pass,
+and the first term alone pays for these passes.
+
+Reserve $C_2N\log(2N)/\sqrt k$ additional independent rows per parameter,
+rounded up. Generate all candidates without using any reserved rows, so the entire candidate list is independent of these rows. Test all candidates against all reserved quotients.
+The true word passes. For a choice candidate wrong at a true nonstar
+(including a predicted star), its expected $D_jY_A$ at this position
+has opposite sign or is zero by \eqref{eq:stat} with $U$ certain, using
+the \emph{true} threshold for both words. The absolute difference in
+expectations is at least $c'p/\sqrt k$, hence so is the probability of
+different quotients. The same argument detects a missing binary one.
+If a binary candidate only adds ones, pick one added position $j$.
+At $Z_{-j}(x)=A-1$ and $a_j=1$ the candidate crosses the threshold.
+Thus the same separation bound holds. Conditional on the candidates,
+a union bound over at most $N+1$ of them gives failure at most $1/200$
+for large $C_2$, using just the correct parameter's reserved rows.
+Output any survivor and fill its stars arbitrarily. If none survive
+return an arbitrary binary word.
+\end{proof}
+\needspace{8\baselineskip}
+\begin{lemma}[Local probabilities]\label{lem:local}
+The hypotheses \eqref{eq:localmass} hold in the following cases for
+large $N$, with constants allowed to depend on the fixed bounds below.
+\begin{enumerate}
+\item Binary rows with $M(x)\ge N/8$, $h\le C_0\sqrt N$ and $A$ a
+nearest positive multiple of $h$ to $M(x)/2$.
+\item Choice rows with $k\ge c_0\sqrt N$, $|A-pM(x)|\le C_0\sqrt k$
+and either $p\le4/5$ or $M(x)\le7N/10$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+After the allowed deletions retain $\lfloor N/16\rfloor$ independent
+Bernoulli variables of a common parameter $u$ with $u\asymp p$ and
+$1-u$ bounded below. In the binary case use ones. For choices with
+$p\le4/5$ use the larger class of stars or nonstars. Otherwise there
+are at least $3N/5$ nonstars and we use $u=p/2$.
+For $m_0=\lfloor N/16\rfloor$ the retained binomial has variance
+$\asymp k$. Its maximal mass is $O(k^{-1/2})$, and its mass at each
+integer within a fixed multiple of $\sqrt k$ of its mean is
+$\Omega(k^{-1/2})$. Indeed at frequency $y$ in that range Stirling's
+bounds give a factor $\asymp k^{-1/2}$ times
+$\exp(-m_0[y\ln(y/u)+(1-y)\ln((1-y)/(1-u))])$.
+The exponent in absolute value is at most
+$m_0(y-u)^2/(u(1-u))=O(1)$ by $\ln v\le v-1$.
+The mode is within one of the mean by the ratio of adjacent masses.
+Convolution preserves the upper bound. When deleting only $j$, the
+remaining independent part is within $2\sqrt k$ of its own mean with
+probability at least $3/4$ by its variance bound $k$. The target $A-1$
+then calls for a retained count within $O(\sqrt k)$ of the mean.
+\end{proof}
+
+For binary rows try all integer weights from $\lceil N/8\rceil$ to $N$.
+These two lemmas give $O(N)$ tests from scratch and
+$O(\sqrt{Nr_0}(1+\log(N/r_0))+\sqrt N\log(2N))$ with an estimate.
+This proves the bounded-ratio upper bound in Theorem~\ref{th:binary}.
+
+\section{Fine bins without offsets}\label{sec:fine}
+Assume $D=n/h^2\to\infty$. We first obtain an estimate with few errors
+and then use Section~\ref{sec:correct}. A bound on the \emph{expected
+number} of errors lets $D$ diverge arbitrarily slowly.
+
+\begin{lemma}[Exact counts]\label{lem:exact}
+A length-$m$ binary group can be recovered from
+$q_m\le(2+o(1))m/\log m$ prescribed exact subset counts in polynomial time.
+\end{lemma}
+\begin{proof}
+For a positive integer $d$, use rows indexed by $z\in\{0,1\}^d$.
+For each nonempty $S\subseteq[d]$ and $0\le j<|S|$ make one column.
+Choose the first $2^j$ even-parity patterns in lexicographic order on $S$ and put a one in that column
+precisely when $z|_S$ is among them. There are $d2^{d-1}$ columns.
+Assign one unknown bit to each column. Process sets in decreasing
+cardinality, subtracting decoded columns times their bits. For $S$,
+sum the remaining counts with signs $(-1)^{\sum_{i\in S}z_i}$.
+Every other remaining set omits a member of $S$ and cancels by pairing.
+The columns of $S$ contribute $2^{d-|S|+j}$ times their bits.
+Divide by $2^{d-|S|}$ and read the bits in binary.
+Put $k=\lfloor\log m\rfloor$. For $k<2$ use individual tests. Otherwise set $d=k-3\lceil\log k\rceil$ and use individual tests if $d<1$. For $d\ge1$, split the
+group into blocks of this capacity and pad the last with known zeros.
+The cost is at most $2m/d+2^d$, with $d\sim\log m$ and $2^d=O(m/(\log m)^3)$.
+\end{proof}
+
+\paragraph{A reference sample.}
+Draw $s=Ch^2$ positions uniformly without replacement, with $C$ a large
+fixed integer. Write $N=n-s$. Eventually $s\le n/8$, so the remaining
+body has at least $N/8$ ones. The number $a$ of reference ones has
+expectation at least $s/4$ and variance at most $s$ by negative
+covariance of sampling without replacement. Thus $a\ge s/8$ except
+with probability at most $64/s$, which we make at most $1/100$.
+Use $O(s)$ independent binary tests on these positions to decode them
+by Section~\ref{sec:correct}. Use $C_0=1$ in Lemma~\ref{lem:local} since $h\le\sqrt s$, then choose $C$ large enough for that guarantee,
+even when $h=1$.
+
+For the bias, rounding and preliminary error estimates fix an input and a reference set with $a\ge s/8$. Use the true reference bits throughout this analysis. For each mixed body row independently permute the reference
+positions together with a marker and add exactly the positions preceding
+the marker. Conditional on the input and the reference set, the number
+$J$ of added ones is uniform on $\{0,\ldots,a\}$ by the marker's rank among
+the ones. Once the reference is decoded, the decoder knows $J$ for each
+row. For true body count $u$ and observed quotient $Y$, form
+\[
+ \bar u=hY-J+(h-1)/2,\qquad
+ \bar u-u=(h-1)/2-((u+J)\bmod h).
+\]
+With the true $J$ this error is bounded by $h/2$ in absolute value and
+has mean of magnitude at most $h^2/(2(a+1))\le4/C$. Indeed each full
+period of $h$ residues sums to zero after centering. We analyze these
+ideal errors and separately charge failure of reference recovery.
+
+\paragraph{Mixing and rounding.}
+Let $H$ be the smallest power of two at least
+$C_3h^2\lceil\log D\rceil$, with $C_3$ sufficiently large. Then
+$H=o(n)$. Divide the body into $H-1$ groups of length
+$m=\lceil N/(H-1)\rceil$, padding with zeros. Prepend a vacant group.
+Thus $m\asymp D/\log D$ and $\log m\sim\log D$.
+Let $W$ be the sign matrix on binary strings of length $\log H$ with
+entries $(-1)^{\langle z,z'\rangle}$, zero string first.
+Pairing in a differing coordinate gives $W^\top W=HI$.
+
+For one of the $q_m$ subsets of Lemma~\ref{lem:exact}, let $v$ be its
+vector of true group counts, $v_1=0$. For every row of $W$ take the
+union of this subset in just the positive groups and include the random
+reference positions specified above. Before adding them the vector of
+body counts $u$ satisfies
+\[
+ 2u=Wv+\ind\sum_jv_j,\qquad
+ \left(2W^\top u/H\right)_j=v_j\quad(j\ge2).
+\]
+Only the discarded first coordinate receives the common term.
+Round each $(2W^\top\bar u/H)_j$, $j\ge2$, to a nearest integer.
+The bias before rounding is at most $8/C\le1/8$. Each of the $H$
+independent error contributions has range length at most $2h/H$.
+Hence the probability of an incorrect rounded count is at most
+\[
+ 2\exp\left(-\frac{2(3/8)^2}{4h^2/H}\right)\le D^{-10}
+\]
+by Hoeffding's inequality for large $C_3$.
+
+Decode each group from the rounded counts. Reject out-of-range counts, invalid binary expansions or failed consistency checks, substituting a fixed group word
+when a check fails. With this good reference set and ideal reference decoding, the expected number of wrong body bits is at most
+$(H-1)m q_m D^{-10}=O(ND^{-9})$, since any group with all counts correct
+is recovered and $q_m=O(D)$. There is no independence assertion across
+groups. By Markov's inequality at most $r=\lceil N/D^2\rceil$ bits are
+wrong except with probability $O(D^{-7})$.
+
+\paragraph{Finishing the proof of Theorem~\ref{th:binary}.}
+Use an independent correction table on the body, prepared before any
+answers. Eventually $r\le N/32$ and $h\le2\sqrt N$. Since
+$\log(N/r)\le2\log D$ and $\sqrt{Nr}\le N/D+\sqrt N$, its cost is
+\[
+ O\left(\frac{N\log(2D)}D+\sqrt N\log(2N)\right)=o(n/\log D).
+\]
+Relative to the leading scale, the two costs are of order at most
+$\log^2(2D)/D$ and $\log^2(2n)/\sqrt n$.
+The reference costs $O(n/D)$, and $Hq_m\le(2+o(1))n/\log D$ because
+$Hm\sim n$. Every row was fixed before any answer. Permutations can
+use independent $\lceil8\log n\rceil$-bit keys, counting any tie as a
+failure without retrying. A union bound over $O(n)$ permutations gives $o(1)$ extra
+failure probability. The two decodings, sample quality and preliminary
+estimate together with this implementation cost less than $1/10$ in
+failure probability for large $D$. This completes the binary proof.
+
+For the choice problem preselect a fair side independently at every
+position. Hits form a binary string whose weight is at least $b/4$
+except with exponentially small probability, since stars always hit
+and nonstars give independent fair hits. Simulate a binary subset test
+by using the preselected sides inside and $F$ outside. Recover the hits,
+keep the successful choices and flip the others. This proves the fine-bin
+upper bound in Theorem~\ref{th:choice}.
+
+\section{Coarse bins and the first batch}\label{sec:coarse}
+\paragraph{A single batch.}
+For each possible half-integer $M\in[b/2,b]$ (including integers), set
+\[
+ A=h\max(1,\lfloor M/(2h)\rfloor).
+\]
+Choose $p$ nearest to $\min(1,A/M)$ on the dyadic grid of spacing
+$2^{-\lceil(\log b)/2\rceil}$ in $[1/4,1]$.
+If $h\le M/2$ then $1/4\le A/M\le1/2$ and its distance to $1/2$ is
+at most $h/M$. Otherwise $A=h$, $h-M\le1/2$, and $A/M-1/2\le h/M$.
+Hence all chosen points lie within $2h/b+2/\sqrt b$ of $1/2$, and
+$|A-pM|\le2\sqrt b$. For large $b$, if $p>4/5$ then $h/M>3/4$
+and $M\le7b/10$ since $h\le\lceil b/2\rceil$.
+Lemmas~\ref{lem:correct} and \ref{lem:local} with $N=b$ and $r_0=b$
+now use $O(b)$ rows at each of $O(1+h/\sqrt b)$ distinct points.
+This proves both the middle one-batch entry and the $a=0$ upper bound.
+
+\paragraph{A deterministic alternative with several batches.}
+We use the familiar critical pool argument for threshold tests
+\cite[Section~3]{dam}. For each side ask all prefixes, abstaining outside.
+Choose the first side with a positive full reply. Its first positive
+prefix, of length $t$, has exactly $h$ hits, and the preceding prefix has
+$h-1$. In a second batch test each position inside the prefix by deleting
+it, and each outside by adding it to the preceding prefix. A zero after
+deletion or a positive after addition certifies a hit. Flip each miss.
+This takes $2b+b$ tests. To use three batches, first ask both sides at
+lengths spaced $\lceil\sqrt b\rceil$ apart including the full length,
+then locate $t$ within the chosen interval by asking all intervening
+prefixes. The final $b$ tests are unchanged. This proves the adaptive
+upper bounds together with the fine-bin construction.
+
+\begin{lemma}[First batch]\label{lem:pilot}
+For $\sqrt b\le h\le\lceil b/2\rceil$ and $a\ge1$, a first batch of at
+most $d=\min(a,\lceil h^{3/2}/b\rceil)$ tests gives an interval of length
+$O(h/d+\sqrt b)$ containing the true $M=M(x)$ with probability at least
+$49/50$.
+\end{lemma}
+\begin{proof}
+Independently preselect fair sides as above and write $T$ for the number
+of hits. Its mean is $M$, its variance at most $b/4$.
+Give each position an independent uniform key on $[0,1]$. At parameter
+$p$ use the preselection for keys at most $p$ and abstain elsewhere.
+Let $Z(p)$ be the hit count. Include $p=1$, observing $J=\lfloor T/h\rfloor$.
+If $d=1$, this bin and $|T-M|\le C\sqrt b$ suffice by Chebyshev's inequality.
+
+Otherwise take $d$ equally spaced points including the endpoints of
+$[\max(0,1-8h/b),1]$, rounding down on a dyadic mesh of step at most
+$b^{-2}$ and at least $1/(2b^2)$. The gaps are $O(h/(bd))$.
+For this mesh of step $2^{-\ell}$ use one common key per position across all $d$ tests.
+An independent uniform integer in $[0,2^\ell)$ at each position, compared strictly with $2^\ell p$, gives the exact joint law using $\ell$ bits per key.
+The maximum below is over this finite rounded grid. With probability at least $49/50$, simultaneously
+\begin{equation}\label{eq:uniform}
+ |T-M|\le C\sqrt b,\qquad \max_p |Z(p)-pT|\le C\sqrt b
+\end{equation}
+for a large absolute $C$. To see the second bound, condition on the
+preselected sides. On the increasing grid up to $1/2$, adding that
+endpoint for analysis, $(Z(p)-pT)/(1-p)$ is a martingale for the history
+of inclusion indicators. At the next point $p'$ each remaining hit joins
+with probability $(p'-p)/(1-p)$. The terminal second moment is $T$.
+The squared maximal inequality gives probability at most $4/C^2$ of
+exceeding $C\sqrt b$ in absolute value. Apply the same argument to keys
+in reverse order for the other half. Combine with Chebyshev for $T$.
+
+On \eqref{eq:uniform}, $T\ge b/3$ for large $b$. If $J=0$ then
+$b/2\le M<h+C\sqrt b$, already sufficient. Otherwise write $y=Jh$ and
+let $p_*$ be the first grid point with quotient $J$. Before dividing, check that such a point exists and $p_*>0$ on this branch.
+We have $y/T\ge1/2$ and $p_*T\ge y-C\sqrt b$, so $p_*\ge1/3$.
+If $p_*$ is the left endpoint, then $p_*T\le y$ directly from
+$T-y<h$, $T\ge b/3$ and the choice of endpoint. Otherwise the previous grid
+point exists and satisfies $p_{\rm prev}T<y+C\sqrt b$.
+Using the grid spacing gives
+$|M-y/p_*|\le C'(\sqrt b+h/d)$. Intersect the resulting interval with
+$[b/2,b]$. If the replies are out of range or nonmonotone, a check fails, the interval contains no multiple of $1/2$ or the length exceeds the prescribed cap,
+use the singleton $\{b/2\}$. This enforces the bound on every path.
+\end{proof}
+
+\paragraph{The second batch.}
+Enumerate the half-integers $M'$ in this interval. Use $A=h$ and the
+nearest dyadic grid point $p$ to $\min(1,h/M')$, with spacing between
+$\sqrt h/(2b)$ and $\sqrt h/b$ and including 1. The map being rounded
+is $4h/b^2$-Lipschitz. Thus the number of distinct points is
+\[
+ O\left(1+\frac{\sqrt h}{b}(\sqrt b+h/d)\right)
+ =O\left(1+\frac{h^{3/2}}{ab}\right).
+\]
+At the correct guess $p\asymp h/b$ and $|h-pM|\le2\sqrt h$.
+If $p>4/5$ the same argument as for a single batch gives $M\le7b/10$.
+Lemmas~\ref{lem:local} and \ref{lem:correct} apply with $k=bp\asymp h$
+and fresh randomness independent of the first batch.
+The cost at each point is $O(b+b\log^2(2b)/\sqrt h)=O(b)$.
+All correction passes and reserved tests are specified together.
+The first batch costs $O(\sqrt b)$, so the total is $O(b+h^{3/2}/a)$.
+The two failure probabilities add to at most $3/100$.
+This proves \eqref{eq:pilot} and completes Theorem~\ref{th:choice}.
+
+\paragraph{Implementation.}
+In all applications of Lemma~\ref{lem:correct}, binary entries use one fair bit and choice entries use $p=j/2^\ell$ with $\ell=O(\log(2b))$ on the grids above. Draw $\ell$ fair bits for a uniform integer in $[0,2^\ell)$. If it is below $j$, use an independent fair bit for the side. Otherwise abstain. Thus $\ell+1$ bits suffice per entry in the worst case. All asymptotics are for sufficiently large lengths. Constants in the
+binary middle regime may be chosen for any fixed upper bound on
+$h/\sqrt n$. In the fine regime a fixed sufficiently large cutoff on $D$
+ensures the size and error bounds used above. Small choice instances can
+prearrange all possible follow-up tests of the deterministic two-batch
+construction. Grid choices and table sizes may use dyadic bounds within
+constant factors for square roots and integer ceilings for logarithms.
+Threshold constants can be fixed rationally, using squared comparisons
+when needed. In particular every candidate branch has a prescribed
+polynomial computation bound, including on inconsistent replies.
+
+\section{An application to coordinate orders}\label{sec:application}
+We now separate two sources of information. A test can report how many
+local orders meet a bound, in bins of width $h$. The algorithm may also
+inspect every coefficient of the input systems. An information bound
+alone cannot handle this second channel.
+
+For a finite nonempty set of rational points and a coordinate order, let
+$W$ be the largest number of distinct next-coordinate values over all
+realized prefixes, including the empty prefix, and all steps. For a
+Cartesian product, $W$ is the maximum for the orders induced on the
+factors. Indeed, fixing a prefix restricts each factor independently,
+and every local prefix can be completed in all other factors.
+On $\{(0,0),(0,1),(1,2),(1,3)\}$ the order reading the first coordinate
+first has $W=2$, while the reverse has $W=4$. This is a branching measure.
+No computation time for producing a decomposition is inferred.
+
+Fix an integer $K\ge4$ and a fixed integer $L\ge3$ with $2^L>K$.
+A block comes with two Boolean formulas in three-literal clauses,
+all the equations below and their coordinate labels. It is promised that at least
+one formula is unsatisfiable. A successful order has $W\le K$.
+There are $b$ independent blocks, with $1\le h\le\lceil b/2\rceil$ as before. A test concatenates one designated
+order per block from $P_0,P_1,F$ and receives the quotient of the number
+of successful blocks by $h$, rounded down. This is an oracle, with no
+assumption that the algorithm itself can implement a test efficiently.
+The requested output is any successful order of all coordinates,
+including interleavings. It receives no additional test.
+
+\begin{proposition}[Two rings]\label{prop:rings}
+There is a polynomial-size construction using equations
+$\ell(X)^2=1$ with rational linear forms in at most three coordinates
+each and nonsingular coefficient matrix. For side $i$, $P_i$ succeeds
+exactly when its formula is unsatisfiable, and $F$ always fails.
+From any successful order one can read an unsatisfiable side in polynomial
+time. The construction works with constant coefficient bounds.
+\end{proposition}
+\begin{proof}
+Write a linear equation with a fresh sign on the right to represent
+its square. Each sign ranges over $\{-1,1\}$ independently. For a
+multiple of a sign divide the form by the multiplier before squaring.
+
+\paragraph{Boolean encoding.}
+Start with clauses of three literals, allowing repetitions. Use constants
+0 and 1 and Boolean letters with relations
+$R(i,j,k): |i+j-2k|\le1$. Equal inputs force $k$ to equal them.
+Different inputs permit either value. Thus $R(i,j,k)$ means that
+$(i,j,1-k)$ are not all equal. Complementary letters $a,b$ can be
+enforced by $R(a,b,0)$ and $R(a,b,1)$.
+For a clause $a\lor b\lor c$ add a fresh $u$ and require both
+$(a,b,u)$ and $(1-u,c,0)$ to be nonconstant. When $a=b=0$ this forces
+$u=c=1$. Otherwise $u=0$ works. Translate these relations using
+complements and add $R(0,1,k)$ for every nonconstant letter $k$.
+This preserves satisfiability with linear overhead.
+
+\paragraph{A local system.}
+Use a reference $X_0$ to be specified later and write
+$X_i-X_0=z_i$ for every other label, including the label 1, with a fresh independent sign $z_i$ for each such label.
+Set $z_0=0$. For each $R(i,j,k)$ introduce fresh coordinates $A,B,V$
+and signs $\alpha,\beta,\sigma$ with
+\begin{equation}\label{eq:gate}
+ A-X_k+V=\alpha,\qquad B-X_k+V=\beta,\qquad A+B-2X_k=\sigma .
+\end{equation}
+For each of $(Y,l)=(A,i),(B,j)$ introduce separate coordinates $C,D,E$
+and signs $c,d,e$ with
+\begin{equation}\label{eq:read}
+ C-X_k+X_l=c,\qquad D-Y+X_l=d,\qquad E-Y+X_l=8e .
+\end{equation}
+Call $V,C,D,E$ ordinary. Read $V$ and then the two triples in the order
+$C,D,E$ for each relation. Each step has at most four values.
+Indeed $2V=\alpha+\beta-\sigma$, and $C=z_k-z_l+c$ has at most four
+values including when one label is zero. Given $C,V$, the quantity
+$Y-X_l$ lies among at most three values spaced by two, from
+$C-c+\alpha-V$ or the corresponding expression with $\beta$.
+Thus $D$ has at most four values. Given $D$, $Y-X_l=D-d$ has at most
+two values, so $E$ has at most four. Since $|Y-X_l|\le2+1+3/2<8$,
+the sign of $E$ recovers $e$ and hence $Y-X_l$.
+
+Compare two sign assignments with identical ordinary coordinates,
+allowing the references to differ. Write $\Delta$ for half the
+difference and $b_i=\Delta z_i$. Because $A-X_i$ and $B-X_j$ agree,
+\eqref{eq:gate} yields
+\[
+ b_i+b_j-2b_k=\Delta\sigma\in\{-1,0,1\}.
+\]
+The added relations yield $|b_1-2b_k|\le1$ for every letter.
+If $b_1=0$ all differences $b_k$ vanish. Otherwise interchange the
+assignments so that $b_1=1$. Then the $b_k$ are Boolean and satisfy all
+relations. Thus the ordinary coordinates always determine all $z_i$
+given $z_1$, and they determine them alone for an unsatisfiable formula.
+
+Conversely, given a satisfying assignment use it as the $b_i$, with
+$b_0=0,b_1=1$. Choose sign pairs realizing these half-differences.
+For each relation use
+\[
+ \Delta\alpha=b_i-b_k,\quad \Delta\beta=b_j-b_k,\quad
+ \Delta\sigma=b_i+b_j-2b_k,\quad
+ \Delta c=b_l-b_k,\quad \Delta d=\Delta e=0 .
+\]
+Every prescribed value is $0$ or $\pm1$. Substitution gives
+$\Delta V=0$, identical ordinary coordinates and
+$\Delta(A-X_0)=b_i,\ \Delta(B-X_0)=b_j$.
+In particular all nonordinary offsets from the reference have
+half-difference 0 or 1.
+
+\paragraph{A ring for each formula.}
+Take $L$ copies and identify $X_{0,t}=2T_t$ and $X_{1,t}=T_{t+1}$
+cyclically, using $L$ distinct coordinates $T_t$. Write $g_t=z_{1,t}$.
+Then
+\[
+ T_{t+1}-2T_t=g_t,\qquad
+ (1-2^L)T_t=\sum_{j=0}^{L-1}2^{L-1-j}g_{t+j}.
+\]
+Each $T_t$ is injective in the ring sign word $(g_1,\ldots,g_L)$, by dominance of the first
+differing term. For arbitrary rational right sides this system has a
+unique solution, followed by all other $X_i$ and then
+\eqref{eq:gate}--\eqref{eq:read}. The square system is nonsingular.
+For an unsatisfiable formula, all ring coordinates are determined after
+the ordinary ones. For a satisfiable formula, independently select
+one of the two local assignments at each copy. This gives $2^L$ points
+with identical ordinary coordinates. Every nonordinary coordinate
+separates them. Apart from the $T_t$ themselves, each is $2T_t+w_t$,
+where $w_t$ is constant or $w_t-g_t$ is constant over the two local
+choices. It is thus a translate of $2T_t$ or $T_{t+1}$.
+
+\paragraph{Coupling the rings.}
+Index rings by $i=0,1$. Add one coordinate $J_t$ per position, and
+$U_{i,t},V_{i,t}'$ for both sides. For $j=1-i$ impose
+\begin{align*}
+ J_t-2T_{0,t}-2T_{1,t}&=p_t,\\
+ U_{i,t}-J_t+2T_{j,t}&=2q_{i,t},&
+ V_{i,t}'-J_t+T_{j,t+1}&=2s_{i,t}.
+\end{align*}
+These equations solve successively with fresh independent signs.
+Consequently the full system has a nonsingular matrix and all its
+complex solutions are rational. Put each ring's nonordinary coordinates
+and its $U,V'$ in its own group. A $J_t$ belongs to both groups.
+
+The order $P_i$ reads both sets of ordinary coordinates in fixed ring, copy and relation order, using $V$ then the two $C,D,E$ triples in each relation, then reads
+$U_{i,t},V_{i,t}'$ in pairs for all $t$, then everything else in a
+fixed order. For an unsatisfiable side $i$ the known ring gives
+\[
+ U_{i,t}=2T_{i,t}+p_t+2q_{i,t},\qquad
+ V_{i,t}'=2T_{i,t}+p_t-g_{j,t}+2s_{i,t}.
+\]
+Each step has at most four values, the first determining $p_t$ and
+the second determining $g_{j,t}$. Now both rings and $J$ are determined
+and each remaining step has at most two values.
+\par\needspace{5\baselineskip}If side $i$ is satisfiable, vary its $2^L$ assignments as above and
+fix the other ring and all added signs. Each member of group $i$,
+including every $J_t$, separates the points, whose ordinary coordinates
+agree. Hence in any order the first coordinate in the union of the two groups forces $W\ge2^L$
+if it belongs to a satisfiable side. A successful order identifies an
+unsatisfiable side by this first coordinate, choosing side 0 for a shared $J_t$.
+Finally $F$ starts with $T_{0,1}$. All sign words are possible before
+any prefix is fixed, so this step always exceeds $K$. The displayed
+forms use at most three coordinates and bounded coefficients throughout.
+Each relation uses nine new coordinates per copy. Thus construction size
+is polynomial, with a linear number of equations for fixed $L$.
+\end{proof}
+
+\begin{theorem}[Readable coefficients]\label{th:transfer}
+For these blocks with $1\le h\le\lceil b/2\rceil$ the upper bounds of Theorem~\ref{th:choice} hold uniformly in polynomial time in the full input length.
+All its lower bounds hold for randomized algorithms running in polynomial time in the full input length
+if $\mathsf{NP}\ne\mathsf{RP}$. They also hold for deterministic algorithms
+with guaranteed success running in polynomial time in the full input length
+if $\mathsf P\ne\mathsf{NP}$. Both statements require the guarantee
+for arbitrary formula lengths at the specified $b,h$ and, when relevant,
+$a$. They restrict the tests to the three templates and allow any output
+order. Without the time restriction one could decide both formulas in every block by exhaustive search and use Proposition~\ref{prop:rings} with zero tests.
+\end{theorem}
+\begin{proof}
+Encode a block by its unique unsatisfiable side, or by a star if both
+are unsatisfiable. Proposition~\ref{prop:rings} implements all tests and
+turns an acceptable word into a successful output. This gives the upper
+bounds without deciding satisfiability.
+
+For each forbidden test budget in Sections~\ref{sec:adaptive}
+and~\ref{sec:integral}, fix a sufficiently large parameter instance.
+There is a distribution on the $B=2^b$ binary codes or the $B=3^b$
+ternary codes under which every deterministic capped strategy succeeds
+with probability below $1/4$. For this argument even fixed auxiliary
+data are allowed, common to all codes. Fix these parameters as constants
+throughout a reduction from SAT.
+
+Maintain a pool of prefixes of assignments to a formula on $m$ variables,
+starting with the empty prefix. Extend each prefix both ways at the
+next variable. Whenever the pool contains at least $B$ prefixes, take
+$B$ of them and label them bijectively with the codes. In block $j$ give
+side $i$ the disjunction of formula restrictions for those prefixes whose
+code has symbol $1-i$ at $j$. A star contributes to neither disjunction.
+An empty disjunction is false. Encode each Boolean circuit with
+three-literal clauses by giving each gate a variable, forbidding every
+inconsistent assignment to its inputs and output with a clause, and
+requiring the final output to be true. Gates have fan-in at most two,
+and shorter clauses can repeat literals.
+
+If precisely one selected prefix extends to a satisfying assignment,
+the resulting system satisfies the promise and represents exactly its
+code. In all cases simulate the order algorithm on this \emph{one fixed
+system} for every hypothetical code, returning the quotient computed
+from the code and the chosen templates. Fix a common random tape.
+Enforce the polynomial time limit for the full constructed input and the stated batch and test limits even on inconsistent
+paths. Treat invalid runs as failures. From an output permutation
+record the first group in each block as in Proposition~\ref{prop:rings}, always resolving a shared coordinate in favor of side 0, independently of the hypothetical code.
+On a valid run mark a code when this prediction matches its nonstars, without checking
+the cost of the order. When a unique prefix extends, its simulation is
+the true interaction and a successful order marks its code. For fixed
+tape the marked mass is below $1/4$ by the distributional bounds,
+even when the system violates the promise. Indeed, complete stopped paths to a capped query tree with all-$F$ tests as needed within the budgets and a fixed binary prediction on failures. This can only increase the mass counted as correct. In particular the surrogate
+first replies used in Section~\ref{sec:integral} play no part in these
+simulations.
+
+In the deterministic case delete one unmarked prefix. In the randomized
+case some code has marking probability at most $1/4$, whereas a unique
+extendible code has probability at least $2/3$. Estimate all probabilities
+with fresh independent tapes for this deletion, sharing each tape across
+all codes. Delete one prefix of least empirical probability. With errors
+below $1/8$ this preserves a unique extendible prefix. If two or more
+extend, removing just one is safe, and if none extend it is harmless.
+There are at most $2Bm$ deletions, since each level starts with fewer
+than $B$ prefixes before extension. On each history, $R$ tapes give
+error probability at most $2B\exp(-R/32)$ by Hoeffding's inequality.
+Taking $R=64\lceil\log(16B^2(m+1))\rceil$
+makes the total failure probability below $1/4$.
+
+Finally check the surviving assignments directly. Acceptance is one-sided.
+Since $B$ is fixed, the reduction takes polynomial time in the original
+formula length and would put SAT in $\mathsf P$ in the deterministic case
+and in $\mathsf{RP}$ in the randomized case. Cook's construction \cite[proof of Theorem~1]{cook}
+maps a nondeterministic polynomial computation to a formula satisfiable
+exactly on acceptance, and $\mathsf{RP}\subseteq\mathsf{NP}$
+by using an accepting random tape as a witness. This proves the claimed
+conditional bounds. The proof permits the formulas to grow at fixed
+$b$ and gives no such conclusion under a size cap polynomial in $b$.
+\end{proof}
+
+\section*{Verification and disclosure}
+Local Lean checks cover selected algebraic identities and conditional scalar bounds for mixing, filtering, prefix counts
+and the two-ring construction. In particular the mixing check assumes cancellation of the common term. The probability
+estimates, complexity reductions, bit costs and complete algorithms are proved
+on paper. No end-to-end formal verification is claimed.
+
+Generative AI tools were used in developing theorem proofs, writing Lean code, and drafting the manuscript.
+
+\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{2pt}
+\bibitem{bsh} N. H. Bshouty.
+\href{https://www.learningtheory.org/colt2009/papers/004.pdf#page=4}{Optimal algorithms for the coin weighing problem with a spring scale}.
+COLT, 2009.
+\bibitem{local} N. H. Bshouty.
+\href{https://ceur-ws.org/Vol-4269/paper19.pdf#page=5}{A tight scale-locality bound for partial detection in non-adaptive group testing}.
+ICTCS, CEUR Workshop Proceedings 4269, 2026.
+\bibitem{cheng} X. Cheng, S. Jaggi and Q. Zhou.
+\href{https://proceedings.mlr.press/v151/cheng22a/cheng22a.pdf#page=3}{Generalized group testing}.
+AISTATS, Proc. Mach. Learn. Res. 151 (2022), 10777--10835.
+\bibitem{cook} S. A. Cook.
+\href{https://doi.org/10.1145/800157.805047}{The complexity of theorem-proving procedures}.
+STOC, 1971, 151--158. See the
+\href{https://www.inf.unibz.it/~calvanese/teaching/11-12-tc/material/cook-1971-NP-completeness-of-SAT.pdf#page=2}{transcription by T. Rohlfs, revision 3}.
+\bibitem{pa} K. Crammer, O. Dekel, J. Keshet, S. Shalev-Shwartz and Y. Singer.
+\href{https://www.jmlr.org/papers/volume7/crammer06a/crammer06a.pdf#page=12}{Online passive-aggressive algorithms}.
+J. Mach. Learn. Res. 7 (2006), 551--585.
+\bibitem{dam} P. Damaschke.
+\href{https://www.cse.chalmers.se/~ptr/thrgt.pdf#page=6}{Threshold group testing}.
+General Theory of Information Transfer and Combinatorics, LNCS 4123 (2006), 707--718.
+Section numbering follows the linked author version.
+\bibitem{em} A. Emad and O. Milenkovic.
+\href{https://doi.org/10.1109/TIT.2014.2327630}{Semiquantitative group testing}.
+IEEE Trans. Inform. Theory 60 (2014), 4614--4636.
+See the \href{https://arxiv.org/pdf/1210.2484v2#page=10}{authors' version, arXiv:1210.2484v2}.
+\bibitem{gray} R. M. Gray and D. L. Neuhoff.
+\href{https://www.math.ucdavis.edu/~saito/data/quantization/44it06-gray.pdf#page=47}{Quantization}.
+IEEE Trans. Inform. Theory 44 (1998), 2325--2383.
+\bibitem{he} Z. He.
+\href{https://api.datacite.org/dois/10.5281/zenodo.25025836}{The sharp leading constant for adaptive binary coin weighing}.
+DataCite metadata abstract, DOI 10.5281/zenodo.25025836, 2026.
+\bibitem{itw} Y.-H. Li and I.-H. Wang.
+\href{https://doi.org/10.1109/ITW46852.2021.9457606}{Combinatorial quantitative group testing with adversarially perturbed measurements}.
+2020 IEEE Information Theory Workshop, held in 2021, 1--5.
+See the \href{https://homepage.ntu.edu.tw/~ihwang/Eprint/itw20cqgt.pdf#page=3}{authors' version}.
+\bibitem{offsets} J. Zhang.
+\href{https://github.com/ypp6rc46vr-commits/quantized-subset-sums/blob/09a064806829d2f4092b8879d697132c2bff409c/papers/adjustable-offsets/en/main.tex}{Exact recovery from quantized subset sums with adjustable offsets}.
+Research preprint, 2026, revision \texttt{09a0648}.
+\end{thebibliography}
+\end{document}

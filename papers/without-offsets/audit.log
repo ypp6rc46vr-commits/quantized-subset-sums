@@ -1,0 +1,99 @@
+Quant121.variance.{u_1, u_2} {ι : Type u_1} {E : Type u_2} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (S : Finset ι)
+  (p : ι → ℝ) (m : ι → E) (v : E) (hp : ∑ i ∈ S, p i = 1) (hv : ∑ i ∈ S, p i • m i = v) :
+  ∑ i ∈ S, p i * ‖m i - v‖ ^ 2 = ∑ i ∈ S, p i * ‖m i‖ ^ 2 - ‖v‖ ^ 2
+'Quant121.variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quant121.countDist (a m j y w : ℝ) (lo : y ≤ a) (hi : a < y + 1) (near : j - 1 / 2 ≤ m ∧ m ≤ j + 1 / 2)
+  (gap : w = 0 ∨ 1 ≤ w ∧ (y = j + w ∨ y = j - 1 - w)) : w ≤ 4 * (a - m) ^ 2
+'Quant121.countDist' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quant121.remove (x h : ℕ) (le : x ≤ h) (hh : 0 < h) : (h - x) / h = 0 ↔ 0 < x
+'Quant121.remove' depends on axioms: [propext, Classical.choice, Quot.sound]
+Static121.loss (b p s : ℝ) (hp : p ≤ 1 / 2) (hb : 0 ≤ b) : b / 2 - |s - b * p| ≤ b - s
+'Static121.loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Static121.influence (u a : ℕ) (p : ℝ) (h : 0 < a) :
+  p / 2 * Static121.bit (u + 1) a - p / 2 * Static121.bit u a = p / 2 * if u = a - 1 then 1 else 0
+'Static121.influence' depends on axioms: [propext, Classical.choice, Quot.sound]
+Static121.centered (b a l x z d j : ℝ) (eq : x = a - 1) (err : d = z - l - (x - (b - j))) : z - l - (a - b) = d + j - 1
+'Static121.centered' depends on axioms: [propext, Classical.choice, Quot.sound]
+Static121.filterBound (L y j r : ℝ) (big : 2 ≤ L * r) (hj : 0 ≤ j ∧ j ≤ 1) (bad : L * r < |y + j - 1|) : L * r / 2 < |y|
+'Static121.filterBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Static121.margin (p a x z : ℝ) (hp : 1 / 4 ≤ p) (ha : 0 ≤ a) (good : p / 2 * a ≤ x) (wrong : z ≤ 0) : a / 8 ≤ |x - z|
+'Static121.margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+Static121.covers (b h a : ℕ) (hb : 2 * h ≤ b + 1) (ha : b ≤ 2 * a) : h ≤ a
+'Static121.covers' depends on axioms: [propext, Quot.sound]
+Static121.before (k h d : ℕ) (hk : k + 1 = h) (hd : d ≤ 1) : h ≤ k + d ↔ d = 1
+'Static121.before' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pilot121.centers (h b a : ℝ) (hb : 1 ≤ b) (h1 : h ≤ b) (ha : 1 ≤ a) : h + a * b ≤ 2 * a * b
+'Pilot121.centers' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pilot121.sparse (p h b g : ℝ) (hp : 0 ≤ p) (hg : 0 ≤ g) (scale : h ≤ 2 * b * p) : p * h * g ≤ 2 * b * g * p ^ 2
+'Pilot121.sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pilot121.pilotGrid (p t r m u : ℝ) (eq : (1 - p) * r = (t - m) * (1 - u)) :
+  (1 - u) * ((1 - p) * r) = (t - m) * (1 - u) ^ 2
+'Pilot121.pilotGrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pilot121.prev (p y t e : ℝ) (h : y ≤ p * t + e) (ht : t > 0) (hy : t ≤ 2 * y) (he : 6 * e ≤ t) : 1 ≤ 3 * p
+'Pilot121.prev' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pilot121.ratio (p y t e w : ℝ) (hp : 1 ≤ 3 * p) (h : |t * p - y| ≤ e) (hw : 3 * e ≤ w) : |t * p - y| ≤ w * p
+'Pilot121.ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pilot121.star (b h M : ℝ) (hb : 100 < b) (hh : 2 * h ≤ b + 1) (align : 3 * M ≤ 4 * h) : 3 * b / 5 < 2 * (b - M)
+'Pilot121.star' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fine121.weight (n s a : ℕ) (hs : 8 * s ≤ n) (ha : n ≤ 4 * a) : n - s ≤ 8 * (a - s)
+'Fine121.weight' depends on axioms: [propext, Quot.sound]
+Fine121.refBias (C h a b : ℝ) (ha : 0 < a) (hc : 0 < C) (many : C * h ^ 2 ≤ 8 * a) (period : |b| * (2 * a) ≤ h ^ 2) :
+  |b| * C ≤ 4
+'Fine121.refBias' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fine121.mixing (H u v common e : ℝ) (eq : 2 * u = H * v + common) (ortho : common = 0) : 2 * (u + e) - H * v = 2 * e
+'Fine121.mixing' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fine121.totalCost (a b l c : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (ratio : c ≤ 2 * l) :
+  (a + b) * (1 + c) ≤ a * (1 + 2 * l) + b * (1 + 2 * l)
+'Fine121.totalCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fine121.pivotal (y j a z m : ℝ) (hit : y = a - 1) : z - m - (a - m) = z - m - (y - (m - j / 2)) + j / 2 - 1
+'Fine121.pivotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fine121.missed (u a : ℕ) (p : ℝ) (h : 0 < a) :
+  p / 2 * Static121.bit (u + 1) a - p / 2 * Static121.bit u a = p / 2 * if u = a - 1 then 1 else 0
+'Fine121.missed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fine121.markovScale (N R q B fail : ℝ) (h : fail * (R / 32) ≤ N * q) (hR : 0 < R) (corr : N * q ≤ R * B) : fail ≤ 32 * B
+'Fine121.markovScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fine121.lossExample (N R q : ℝ) (big : R < N) (pos : 0 < q) : R * q < N * q
+'Fine121.lossExample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.clause (a b c : ℤ) (ha : Four121.bit a) (hb : Four121.bit b) (hc : Four121.bit c) :
+  a = 1 ∨ b = 1 ∨ c = 1 ↔ ∃ u, Four121.bit u ∧ Four121.rel a b (1 - u) ∧ Four121.rel (1 - u) c 1
+'Four121.clause' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.complement (i j : ℤ) : Four121.rel i j 0 ∧ Four121.rel i j 1 ↔ i + j = 1
+'Four121.complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.values (p q s c d : ℤ) (a : Four121.sign p) (b : Four121.sign q) (f : Four121.sign s) (g : Four121.sign c)
+  (h : Four121.sign d) : Four121.four (p + q - s) ∧ Four121.four (p - c + d)
+'Four121.values' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.recover (y z e f : ℤ) (a : -9 ≤ y ∧ y ≤ 9) (b : -9 ≤ z ∧ z ≤ 9) (g : Four121.sign e) (h : Four121.sign f)
+  (r : y + 16 * e = z + 16 * f) : y = z ∧ e = f
+'Four121.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.partialRead (c p e : ℤ) (a : Four121.sign c) (b : Four121.sign p) (f : Four121.sign e) :
+  p - c + 8 * e ∈ {-10, -8, -6, 6, 8, 10}
+'Four121.partialRead' depends on axioms: [propext, Quot.sound]
+Four121.restrict (k : ℤ) (z : Four121.rel 0 1 k) : Four121.bit k
+'Four121.restrict' depends on axioms: [propext, Quot.sound]
+Four121.same (k : ℤ) (z : Four121.rel 0 0 k) : k = 0
+'Four121.same' depends on axioms: [propext, Quot.sound]
+Four121.necessity (i j k A B s : ℤ) (a : A = i) (b : B = j) (h : A + B - 2 * k = s) (u : Four121.tri s) :
+  Four121.rel i j k
+'Four121.necessity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.signPair (x : ℤ) (h : Four121.tri x) : ∃ u v, Four121.sign u ∧ Four121.sign v ∧ u - v = 2 * x
+'Four121.signPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.realize (i j k : ℤ) (a : Four121.bit i) (b : Four121.bit j) (c : Four121.bit k) (r : Four121.rel i j k) :
+  have p := i - k;
+  have q := j - k;
+  have s := i + j - 2 * k;
+  Four121.tri p ∧ Four121.tri q ∧ Four121.tri s ∧ p + q - s = 0 ∧ k + p = i ∧ k + q = j ∧ k - i + p = 0 ∧ k - j + q = 0
+'Four121.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.cycle (n : ℕ) (x h : ℕ → ℚ) (start : x 0 = 0) (stop : x n = 0) (step : ∀ i < n, x (i + 1) = 2 * x i + h i)
+  (alph : ∀ i < n, h i = -2 ∨ h i = 0 ∨ h i = 2) (i : ℕ) : i < n → h i = 0
+'Four121.cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.offset (x y h k w v : ℚ) (b : w = v ∨ w - v = h - k) (u : x ≠ y) (t : 2 * x + h ≠ 2 * y + k) :
+  2 * x + w ≠ 2 * y + v
+'Four121.offset' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.cross (p q s h p' q' s' h' : ℤ) (a : Four121.sign p) (b : Four121.sign q) (c : Four121.sign s)
+  (d : Four121.sign h) (e : Four121.sign p') (f : Four121.sign q') (g : Four121.sign s') (i : Four121.sign h')
+  (u : p + 2 * q = p' + 2 * q') (v : p - h + 2 * s = p' - h' + 2 * s') :
+  p = p' ∧ h = h' ∧ Four121.four (p + 2 * q) ∧ Four121.four (-h + 2 * s)
+'Four121.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+Probes121.prune (good bad a b : ℝ) (p : 2 / 3 ≤ good) (q : bad ≤ 1 / 4) (r : good - a ≤ 1 / 8) (s : b - bad ≤ 1 / 8) :
+  b < a
+'Probes121.prune' depends on axioms: [propext, Classical.choice, Quot.sound]
